@@ -15,7 +15,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":shared"))
-
+            implementation(npm("os-browserify", "0.3.0"))
+            implementation(libs.maplibre.compose)
             implementation(libs.compose.ui)
         }
     }
