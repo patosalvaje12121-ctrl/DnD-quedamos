@@ -1,6 +1,5 @@
 package com.example.dnd_quedamos.features.mapa.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -26,36 +24,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
-import com.example.dnd_quedamos.features.evento.data.remote.dto.EventoDto
 import com.example.dnd_quedamos.features.mapa.presentation.MapaViewModel
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.io.files.SystemFileSystem
 import org.koin.compose.viewmodel.koinViewModel
 import org.maplibre.compose.camera.CameraPosition
-import org.maplibre.compose.camera.CameraState
 import org.maplibre.compose.camera.rememberCameraState
 import org.maplibre.compose.location.rememberDefaultLocationProvider
-import org.maplibre.compose.location.LocationTrackingEffect
 import org.maplibre.compose.location.*
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.style.BaseStyle
-import org.maplibre.spatialk.geojson.Position
-import org.maplibre.spatialk.units.Length
-import org.maplibre.spatialk.units.extensions.meters
-import kotlin.let
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.TimeSource
 
 @Composable
 fun VistaMainMapa(

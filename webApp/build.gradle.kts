@@ -13,6 +13,9 @@ kotlin {
     }
 
     sourceSets {
+        jsMain.dependencies {
+            implementation(npm("os-browserify", "0.3.0"))
+        }
         commonMain.dependencies {
             implementation(project(":shared"))
 
