@@ -85,7 +85,7 @@ fun VistaMainMapa(
             // Se ejecuta para centrar la camara en el usuario al abrir el mapa la unica vez y dejar la camara
             // libre el resto de tiempo
             cameraState.position = cameraState.position.copy(
-                zoom = 10.0,
+                zoom = 12.0,
                 target = userPosition
             )
             tieneCentradoInicial = true
@@ -101,15 +101,13 @@ fun VistaMainMapa(
             cameraState = cameraState,
             zoomRange = 1.0f..22.0f
         ) {
-            if (permissionState.getPlatform != "web") {
-                if (permissionState.isGranted) {
-                    // Punto azul del usuario
-                    LocationPuck(
-                        idPrefix = "user-location",
-                        cameraState = cameraState,
-                        location = locationState.location
-                    )
-                }
+            if (permissionState.isGranted) {
+                // Punto azul del usuario
+                LocationPuck(
+                    idPrefix = "user-location",
+                    cameraState = cameraState,
+                    location = locationState.location
+                )
             }
             EventosMapLayer(
                 eventos = uiState.eventos,
@@ -226,7 +224,7 @@ fun VistaMainMapa(
         }
 
         // Centrar vista en el usuario
-        if (permissionState.isGranted && permissionState.getPlatform != "web") {
+        if (permissionState.isGranted) {
             FloatingActionButton(
                 onClick = {
                     userPosition?.let { pos ->
@@ -234,7 +232,7 @@ fun VistaMainMapa(
                             cameraState.animateTo(
                                 CameraPosition(
                                     target = pos,
-                                    zoom = 10.0
+                                    zoom = 12.0
                                 ),
                                 duration = 500.milliseconds
                             )

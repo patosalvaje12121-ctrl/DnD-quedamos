@@ -16,6 +16,20 @@ actual fun rememberLocationPermissionState(): LocationPermissionState {
 
     // Si el usuario pulsa directamente el botón de la mira del mapa web, también lo detectamos
     LaunchedEffect(Unit) {
+        js("""
+            if (navigator.permissions && navigator.permissions.query) {
+                navigator.permissions.query({ name: 'geolocation' }).then(function (status) {
+                    if (status.state === 'granted') {
+                        window.dispatchEvent(new Event('ubicacion_web_cargada'));
+                    }
+                    status.onchange = function () {
+                        if (status.state === 'granted') {
+                            window.dispatchEvent(new Event('ubicacion_web_cargada'));
+                        }
+                    };
+                });
+            }
+        """)
         delay(1000)
         js("""
             var btn = document.querySelector('.maplibregl-ctrl-geolocate');
@@ -40,7 +54,7 @@ actual fun rememberLocationPermissionState(): LocationPermissionState {
     return remember(haCargadoUbicacion) {
         object : LocationPermissionState {
             override val isGranted: Boolean get() = haCargadoUbicacion
-            override val isRequired: Boolean = false // Mantiene a salvo a Web de los crashes
+            override val isRequired: Boolean = true // Mantiene a salvo a Web de los crashes
 
             override fun requestPermission() {
                 // Al pulsar "Activar ubicación" en el cartel, pulsamos la mira nativa de MapLibre en Web:
