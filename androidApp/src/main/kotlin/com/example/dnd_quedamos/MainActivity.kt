@@ -18,6 +18,7 @@ import com.example.dnd_quedamos.notifications.NotificationScheduler
 import kotlinx.serialization.json.Json
 
 private const val NOTIF_VUELVE = "vuelve"
+private const val NOTIF_VUELVE_PRUEBA = "vuelve_prueba"
 
 class MainActivity : ComponentActivity() {
 
@@ -60,15 +61,20 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         // Si el usuario vuelve antes de que salte, ya no hace falta el "¡Vuelve!"
         NotificationScheduler.cancelNotification(applicationContext, NOTIF_VUELVE)
+        NotificationScheduler.cancelNotification(applicationContext, NOTIF_VUELVE_PRUEBA)
     }
 
     override fun onStop() {
         super.onStop()
-        // Notificación de prueba: al salir de la app, llega a los 5 segundos.
+        // Al salir de la app: una notificación de prueba a los 5 segundos y otra a los 2 días.
         // Con nombre único: salir varias veces (o girar la pantalla) no acumula notificaciones.
         NotificationScheduler.scheduleNotification(
-            applicationContext, NOTIF_VUELVE, "DnD Quedamos", "¡Vuelve a entrar!", 172800,
+            applicationContext, NOTIF_VUELVE_PRUEBA, "DnD Quedamos", "¡Vuelve a entrar!", 5,
             toScreen = Route.MainMap, // prueba: al tocarla se abre el mapa
+        )
+        NotificationScheduler.scheduleNotification(
+            applicationContext, NOTIF_VUELVE, "DnD Quedamos", "¡Vuelve a entrar!", 172800,
+            toScreen = Route.MainMap,
         )
     }
 
