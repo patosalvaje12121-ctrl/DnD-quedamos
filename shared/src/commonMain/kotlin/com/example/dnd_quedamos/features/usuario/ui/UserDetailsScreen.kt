@@ -4,6 +4,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -18,6 +20,13 @@ import androidx.compose.material3.ShapeDefaults
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.example.dnd_quedamos.features.insignia.domain.model.Insignia
+import com.example.dnd_quedamos.features.insignia.ui.BannerInsignias
+import com.example.dnd_quedamos.features.insignia.ui.InsigniasDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.modifier.modifierLocalProvider
@@ -66,6 +75,7 @@ fun UserDetailsScreen(
                 imagenId = viewModel.dataUsuario.imageID,
                 esPerfilPropio = viewModel.esPerfilPropio,
                 esAdminPerfil = viewModel.esAdminDelPerfil(),
+                insignias = viewModel.insignias,
                 onEditarUsuario = onEditarUsuario,
                 onCerrarSesion = onCerrarSesion,
                 onMensage = { if(viewModel.esPerfilPropio) onOpenMessageList?.invoke() else onMensage?.invoke() }
@@ -139,10 +149,16 @@ private fun CartaUsuario(
     imagenId: Int,
     esPerfilPropio: Boolean,
     esAdminPerfil: Boolean,
+    insignias: List<Insignia>,
     onEditarUsuario: (() -> Unit)?,
     onCerrarSesion: (() -> Unit)?,
     onMensage: (() -> Unit)?,
 ) {
+    var verInsignias by remember { mutableStateOf(false) }
+    if (verInsignias) {
+        InsigniasDialog(insignias = insignias, onCerrar = { verInsignias = false })
+    }
+
     Column (
         modifier = Modifier.padding(24.dp)
     ) {
@@ -205,11 +221,17 @@ private fun CartaUsuario(
                 }
             }
 
+            BannerInsignias(
+                insignias = insignias,
+                onClick = { verInsignias = true },
+                modifier = Modifier.padding(vertical = 8.dp),
+            )
+
             if (esPerfilPropio) {
 
                 DndBoton(
                     onClick = onCerrarSesion,
-                    modifier = Modifier.fillMaxHeight(0.15f),
+                    modifier = Modifier.height(IntrinsicSize.Min),
                     skin = DndSkins.Botones.principal_fino,
                 ) {
                     Text("Cerrar sesión")

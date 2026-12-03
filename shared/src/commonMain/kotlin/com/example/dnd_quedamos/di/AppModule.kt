@@ -48,6 +48,7 @@ import com.example.dnd_quedamos.features.usuario.data.remote.UsuarioApi
 import com.example.dnd_quedamos.features.usuario.data.repository.RepositoryUsuarioApi
 import com.example.dnd_quedamos.features.mapa.domain.usecase.ManagerMapaUseCase
 import com.example.dnd_quedamos.features.mapa.presentation.MapaViewModel
+import com.example.dnd_quedamos.features.insignia.domain.usecase.InsigniasUseCase
 
 /**
  * true  -> las peticiones las contesta el servidor falso (core/network/FakeApiEngine.kt)
@@ -122,7 +123,7 @@ val usuarioModule = module {
     factoryOf(::DeleteUserUseCase)
 
     // Un ViewModel para cada pantalla, un solo ViewUserRoot
-    viewModel { (userID: Int) -> ViewUserViewModel(userID, get(), get(), get()) }
+    viewModel { (userID: Int) -> ViewUserViewModel(userID, get(), get(), get(), get()) }
     viewModelOf(::EditUserViewModel)
     viewModelOf(::RegisterUserViewModel)
     viewModelOf(::LoginUserViewModel)
@@ -133,4 +134,8 @@ val mapaModule = module {
     viewModelOf(::MapaViewModel)
 }
 
-val appModules = listOf(networkModule, sessionModule, eventoModule, chatModule, usuarioModule, notificacionesModule, mapaModule)
+val insigniaModule = module {
+    factoryOf(::InsigniasUseCase)
+}
+
+val appModules = listOf(networkModule, sessionModule, eventoModule, chatModule, usuarioModule, notificacionesModule, mapaModule, insigniaModule)

@@ -3,6 +3,8 @@ package com.example.dnd_quedamos.features.usuario.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.dnd_quedamos.core.session.CurrentUserProvider
+import com.example.dnd_quedamos.features.insignia.domain.model.Insignia
+import com.example.dnd_quedamos.features.insignia.domain.usecase.InsigniasUseCase
 import com.example.dnd_quedamos.features.usuario.domain.model.DataUsuario
 import com.example.dnd_quedamos.features.usuario.domain.usecase.ViewUserUseCase
 import com.example.dnd_quedamos.features.usuario.domain.usecase.UserPermissionsUseCase
@@ -22,6 +24,7 @@ data class ViewUserUiState(
     val esPerfilPropio: Boolean = false,
     val esAdmin: Boolean? = null,
     val esAdminPerfil: Boolean? = null, // Consulta pública pendiente
+    val insignias: List<Insignia> = emptyList(),
     val pagina: UserPage = UserPage.PERFIL
 )
 
@@ -29,7 +32,8 @@ class ViewUserViewModel(
     private val userID: Int,
     private val viewUserUseCase: ViewUserUseCase,
     private val userPermissionsUseCase: UserPermissionsUseCase,
-    private val session: CurrentUserProvider
+    private val session: CurrentUserProvider,
+    private val insigniasUseCase: InsigniasUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ViewUserUiState())
     val uiState = _uiState.asStateFlow()
@@ -47,8 +51,10 @@ class ViewUserViewModel(
                 val idPerfil = if (userID == -1) actual?.id ?: return@launch else userID
                 val propio = actual?.id == idPerfil
                 val perfil = viewUserUseCase.obtenerPerfil(idPerfil)
+                val insignias = insigniasUseCase.obtener(idPerfil).getOrDefault(emptyList())
                 _uiState.update { it.copy(dataUsuario = perfil, sinSesion = false,
-                    esPerfilPropio = propio, esAdmin = null, esAdminPerfil = null, loading = false) }
+                    esPerfilPropio = propio, esAdmin = null, esAdminPerfil = null,
+                    insignias = insignias, loading = false) }
                 if (propio) {
                     try {
                         val admin = userPermissionsUseCase.esAdmin()
