@@ -126,21 +126,24 @@ class ManagerEventoUseCase(
      */
     suspend fun UnirseEvento(eventoId: Int): Result<Unit> = runSafe {
         val yo = usuarioActual()
-        if (yo in repositoryEvento.participantesEvento(eventoId)) {
+        val evento = repositoryEvento.obtenerEvento(eventoId)
+        comprobarNoPasado(evento)
+        if (yo in evento.participantes) {
             throw IllegalStateException("Ya estás apuntado a este evento")
         }
         repositoryEvento.unirseEvento(eventoId, yo)
-        // Hace falta el evento completo para saber la fecha y el nombre del aviso
-        recordatorio.programar(repositoryEvento.obtenerEvento(eventoId))
+        recordatorio.programar(evento)
     }
 
     /** Desapunta al usuario actual del evento. */
     suspend fun AbandonarEvento(eventoId: Int): Result<Unit> = runSafe {
         val yo = usuarioActual()
-        if (repositoryEvento.obtenerEvento(eventoId).organizadorId == yo) {
+        val evento = repositoryEvento.obtenerEvento(eventoId)
+        comprobarNoPasado(evento)
+        if (evento.organizadorId == yo) {
             throw IllegalStateException("El organizador no puede desapuntarse de su evento")
         }
-        if (yo !in repositoryEvento.participantesEvento(eventoId)) {
+        if (yo !in evento.participantes) {
             throw IllegalStateException("No estás apuntado a este evento")
         }
         repositoryEvento.abandonarEvento(eventoId, yo)
@@ -208,6 +211,10 @@ class ManagerEventoUseCase(
                 "Solo el organizador o un administrador puede modificar o cancelar este evento"
             )
         }
+    }
+
+    private fun comprobarNoPasado(evento: DataEvento) {
+        if (evento.esPasado()) throw IllegalStateException("Este evento ya se ha celebrado")
     }
 
     private fun DataEvento.limpio(): DataEvento =

@@ -1,5 +1,6 @@
 package com.example.dnd_quedamos.features.evento.domain.model
 
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 data class DataEvento (
@@ -16,4 +17,7 @@ data class DataEvento (
 ) {
     val plazasLibres: Int get() = (maxParticipantes - participantes.size).coerceAtLeast(0)
     val estaCompleto: Boolean get() = plazasLibres == 0
+
+    /** Un evento que ya ha empezado cuenta como pasado. */
+    fun esPasado(ahora: Instant = Clock.System.now()): Boolean = fecha <= ahora
 }
