@@ -89,23 +89,26 @@ class ManagerEventoUseCase(
     /**
      * Guarda los cambios de un evento existente. Solo puede hacerlo su organizador o un administrador
      * (el organizador no cambia aunque edite un administrador: lo conserva el servidor).
-     * Pasa la misma validación que al crear, así que un evento que ya ha pasado no se puede editar
-     * (su fecha está en el pasado) y no se le puede poner una fecha pasada a uno futuro.
+     * Un evento que ya se ha celebrado no se puede editar, y los datos nuevos pasan la misma
+     * validación que al crear (no se le puede poner una fecha pasada).
+     * El evento guardado se comprueba antes que los datos nuevos para dar el error correcto.
      */
-    suspend fun EditarEvento(evento: DataEvento): Result<DataEvento> {
+    suspend fun EditarEvento(evento: DataEvento): Result<DataEvento> = runSafe {
+        val guardado = repositoryEvento.obtenerEvento(evento.id)
+        comprobarNoPasado(guardado)
+        comprobarPuedeGestionar(guardado)
         val limpio = evento.limpio()
-        validar(limpio)?.let { return Result.failure(it) }
-        return runSafe {
-            comprobarPuedeGestionar(limpio.id)
-            // No reprograma avisos: si cambia la fecha, los apuntados lo actualizan en su próxima
-            // sincronización (MostrarEvento)
-            repositoryEvento.editarEvento(limpio)
-        }
+        validar(limpio)?.let { throw it }
+        // No reprograma avisos: si cambia la fecha, los apuntados lo actualizan en su próxima
+        // sincronización (MostrarEvento)
+        repositoryEvento.editarEvento(limpio)
     }
 
-    /** Cancela (elimina) un evento. Solo puede hacerlo su organizador o un administrador. */
+    /** Cancela (elimina) un evento futuro. Solo puede hacerlo su organizador o un administrador. */
     suspend fun CancelarEvento(eventoId: Int): Result<Unit> = runSafe {
-        comprobarPuedeGestionar(eventoId)
+        val guardado = repositoryEvento.obtenerEvento(eventoId)
+        comprobarNoPasado(guardado)
+        comprobarPuedeGestionar(guardado)
         repositoryEvento.cancelarEvento(eventoId)
     }
 
@@ -114,7 +117,7 @@ class ManagerEventoUseCase(
      * Pensado para que la UI decida si enseña esos botones.
      */
     suspend fun PuedeGestionar(eventoId: Int): Result<Boolean> =
-        runSafe { puedeGestionar(eventoId) }
+        runSafe { puedeGestionar(repositoryEvento.obtenerEvento(eventoId)) }
 
     /** Ids de los usuarios apuntados al evento. */
     suspend fun ListarParticipantes(eventoId: Int): Result<List<Int>> =
@@ -192,9 +195,9 @@ class ManagerEventoUseCase(
      * TODO: avisar al organizador cuando un administrador modifique o cancele su evento (necesita
      *  notificaciones push desde el servidor).
      */
-    private suspend fun puedeGestionar(eventoId: Int): Boolean {
+    private suspend fun puedeGestionar(evento: DataEvento): Boolean {
         val yo = usuarioActual()
-        if (repositoryEvento.obtenerEvento(eventoId).organizadorId == yo) return true
+        if (evento.organizadorId == yo) return true
         return try {
             permisos.esAdmin()
         } catch (e: CancellationException) {
@@ -205,8 +208,8 @@ class ManagerEventoUseCase(
     }
 
     /** Lanza una excepción si el usuario actual no puede editar ni cancelar el evento. */
-    private suspend fun comprobarPuedeGestionar(eventoId: Int) {
-        if (!puedeGestionar(eventoId)) {
+    private suspend fun comprobarPuedeGestionar(evento: DataEvento) {
+        if (!puedeGestionar(evento)) {
             throw IllegalStateException(
                 "Solo el organizador o un administrador puede modificar o cancelar este evento"
             )
@@ -222,7 +225,7 @@ class ManagerEventoUseCase(
 
     /**
      * Devuelve el error de validación, o null si el evento es válido.
-     * Solo comprueba los datos en sí (no hace falta red), por eso va antes de runSafe.
+     * Solo comprueba los datos en sí (no hace falta red).
      * Los mensajes están pensados para enseñarlos tal cual en el formulario.
      */
     private fun validar(evento: DataEvento): Exception? {
