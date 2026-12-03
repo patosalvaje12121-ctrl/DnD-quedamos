@@ -188,7 +188,9 @@ fun VistaMainMapa(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         horizontalArrangement = Arrangement.End
                     ) {
-                        if (estoyApuntado) {
+                        if (evento.organizadorId == uiState.usuarioActualId) {
+                            Text("Eres el organizador", style = MaterialTheme.typography.labelMedium)
+                        } else if (estoyApuntado) {
                             Button(
                                 onClick = { mostrarConfirmacionDesapuntar = true },
                                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(

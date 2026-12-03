@@ -137,6 +137,9 @@ class ManagerEventoUseCase(
     /** Desapunta al usuario actual del evento. */
     suspend fun AbandonarEvento(eventoId: Int): Result<Unit> = runSafe {
         val yo = usuarioActual()
+        if (repositoryEvento.obtenerEvento(eventoId).organizadorId == yo) {
+            throw IllegalStateException("El organizador no puede desapuntarse de su evento")
+        }
         if (yo !in repositoryEvento.participantesEvento(eventoId)) {
             throw IllegalStateException("No estás apuntado a este evento")
         }
