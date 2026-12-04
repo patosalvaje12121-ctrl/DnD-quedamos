@@ -1,5 +1,5 @@
 -- Datos de ejemplo. Borra todo antes de insertar, así se puede volver a ejecutar.
--- password_hash es provisional hasta implementar el login.
+-- Contraseñas: marco123, ana123, luis123, sara123 (password_hash es su SHA-256).
 -- Las fechas son relativas al momento de cargarlo: el evento 4 queda en el pasado y el resto en el futuro.
 
 DELETE FROM mensajes;
@@ -9,10 +9,10 @@ DELETE FROM eventos;
 DELETE FROM usuarios;
 
 INSERT INTO usuarios (id, nombre, imagen_id, biografia, password_hash, es_admin) VALUES
-  (1, 'Marco', 7, 'Máster de la campaña de los jueves.', 'x', 1),
-  (2, 'Ana',   4, 'Me encantan los one-shots de terror.', 'x', 0),
-  (3, 'Luis',  3, 'Jugador de Curse of Strahd.', 'x', 0),
-  (4, 'Sara',  6, '', 'x', 0);
+  (1, 'Marco', 7, 'Máster de la campaña de los jueves.', '729205b953d3ed92521af557c6384d88964c37c38798772f2e107232a6d1ad7b', 1),
+  (2, 'Ana',   4, 'Me encantan los one-shots de terror.', 'e82827b00b2ca8620beb37f879778c082b292a52270390cff35b6fe3157f4e8b', 0),
+  (3, 'Luis',  3, 'Jugador de Curse of Strahd.', 'ec7908dc8241f0e4340266990dfe6001b1757084d891c6758bfaac826750009a', 0),
+  (4, 'Sara',  6, '', '926b4b8a00cfab44b758450fa6bf188d4bf8541c2fd6b3d9b93d152d43a99f64', 0);
 
 INSERT INTO eventos (id, nombre, descripcion, fecha, id_image, direccion, latitud, longitud, tipo_actividad, organizador_id, max_participantes) VALUES
   (1, 'Partida en la biblioteca', 'Sesión 0 de la nueva campaña. Traed fichas de personaje.', date('now', '+17 days') || 'T17:00:00Z', 1, 'Biblioteca María Zambrano, Ciudad Universitaria', 40.4508, -3.7277, 'ROL', 3, 6),

@@ -261,4 +261,43 @@ app.delete("/usuarios/:id", async (c) => {
   return c.body(null, 204);
 });
 
+// SHA-256 sin sal, igual que Sha256Demo de la app: suficiente para el prototipo, no para producción
+async function hashPassword(password: string) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password));
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+app.post("/auth/register", async (c) => {
+  const db = c.env.DB;
+  const b = await c.req.json();
+  const nombre = String(b.nombre ?? "").trim();
+  const biografia = String(b.biografia ?? "").trim();
+  const password = String(b.password ?? "");
+  if (nombre.length === 0 || nombre.length > 50 || biografia.length > 500 || password.trim().length === 0) {
+    return c.body(null, 400);
+  }
+
+  const ocupado = await db.prepare("SELECT 1 FROM usuarios WHERE nombre = ?").bind(nombre).first();
+  if (ocupado) return c.body(null, 409);
+
+  const nuevo = await db
+    .prepare("INSERT INTO usuarios (nombre, biografia, password_hash) VALUES (?, ?, ?) RETURNING *")
+    .bind(nombre, biografia, await hashPassword(password))
+    .first<FilaUsuario>();
+  return c.json(await usuarioJson(db, nuevo!), 201);
+});
+
+app.post("/auth/login", async (c) => {
+  const db = c.env.DB;
+  const b = await c.req.json();
+  const u = await db
+    .prepare("SELECT * FROM usuarios WHERE nombre = ?")
+    .bind(String(b.nombre ?? "").trim())
+    .first<FilaUsuario & { password_hash: string }>();
+  if (!u || u.password_hash !== (await hashPassword(String(b.password ?? "")))) {
+    return c.body(null, 401);
+  }
+  return c.json(await usuarioJson(db, u));
+});
+
 export default app;
