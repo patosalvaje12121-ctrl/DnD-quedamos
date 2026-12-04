@@ -174,4 +174,91 @@ app.delete("/eventos/:id/participantes/:usuarioId", async (c) => {
   return c.body(null, meta.changes > 0 ? 204 : 404);
 });
 
+type FilaUsuario = {
+  id: number;
+  nombre: string;
+  imagen_id: number;
+  biografia: string;
+};
+
+// eventosAsistidos: eventos ya pasados en los que estaba apuntado
+async function usuarioJson(db: D1Database, u: FilaUsuario) {
+  const { results } = await db
+    .prepare(
+      `SELECT p.evento_id FROM participantes p JOIN eventos e ON e.id = p.evento_id
+       WHERE p.usuario_id = ? AND e.fecha < strftime('%Y-%m-%dT%H:%M:%SZ', 'now')`
+    )
+    .bind(u.id)
+    .all<{ evento_id: number }>();
+  return {
+    id: u.id,
+    nombre: u.nombre,
+    imagenId: u.imagen_id,
+    biografia: u.biografia,
+    eventosAsistidos: results.map((r) => r.evento_id),
+  };
+}
+
+function buscarUsuario(db: D1Database, id: string) {
+  return db.prepare("SELECT * FROM usuarios WHERE id = ?").bind(Number(id)).first<FilaUsuario>();
+}
+
+app.get("/usuarios", async (c) => {
+  const { results } = await c.env.DB.prepare("SELECT id, nombre FROM usuarios ORDER BY id").all();
+  return c.json(results);
+});
+
+app.get("/usuarios/me/permisos", async (c) => {
+  const userId = c.get("userId");
+  if (userId === null) return c.body(null, 401);
+  return c.json({ esAdmin: await esAdmin(c.env.DB, userId) });
+});
+
+app.get("/usuarios/:id", async (c) => {
+  const u = await buscarUsuario(c.env.DB, c.req.param("id"));
+  if (!u) return c.body(null, 404);
+  return c.json(await usuarioJson(c.env.DB, u));
+});
+
+// Editar y borrar: solo sobre uno mismo
+function comprobarPropio(u: FilaUsuario | null, userId: number | null) {
+  if (!u) return 404;
+  if (userId === null) return 401;
+  if (u.id !== userId) return 403;
+  return null;
+}
+
+app.put("/usuarios/:id", async (c) => {
+  const db = c.env.DB;
+  const u = await buscarUsuario(db, c.req.param("id"));
+  const error = comprobarPropio(u, c.get("userId"));
+  if (error) return c.body(null, error);
+
+  const b = await c.req.json();
+  const nombre = String(b.nombre ?? "").trim();
+  if (nombre.length === 0 || nombre.length > 50) return c.body(null, 400);
+
+  const ocupado = await db
+    .prepare("SELECT 1 FROM usuarios WHERE nombre = ? AND id != ?")
+    .bind(nombre, u!.id)
+    .first();
+  if (ocupado) return c.body(null, 409);
+
+  const editado = await db
+    .prepare("UPDATE usuarios SET nombre = ?, imagen_id = ?, biografia = ? WHERE id = ? RETURNING *")
+    .bind(nombre, b.imagenId ?? 0, b.biografia ?? "", u!.id)
+    .first<FilaUsuario>();
+  return c.json(await usuarioJson(db, editado!));
+});
+
+app.delete("/usuarios/:id", async (c) => {
+  const db = c.env.DB;
+  const u = await buscarUsuario(db, c.req.param("id"));
+  const error = comprobarPropio(u, c.get("userId"));
+  if (error) return c.body(null, error);
+
+  await db.prepare("DELETE FROM usuarios WHERE id = ?").bind(u!.id).run();
+  return c.body(null, 204);
+});
+
 export default app;
