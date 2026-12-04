@@ -472,4 +472,16 @@ app.get("/eventos/:id/chat", async (c) => {
   return c.json(await chatJson(db, chat!, paramUserId(c.req.query("userId"))));
 });
 
-export default app;
+// En producción llega como test.raanmdornes.com/dnd-quedamos/api/...; en local, como /api/...
+const PREFIJO = "/dnd-quedamos";
+
+export default {
+  fetch(req: Request, env: CloudflareBindings, ctx: ExecutionContext) {
+    const url = new URL(req.url);
+    if (url.pathname.startsWith(PREFIJO + "/")) {
+      url.pathname = url.pathname.slice(PREFIJO.length);
+      req = new Request(url, req);
+    }
+    return app.fetch(req, env, ctx);
+  },
+};

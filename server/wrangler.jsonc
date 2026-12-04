@@ -4,13 +4,13 @@
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "dnd-quedamos",
+	"name": "dnd-quedamos-api",
+	"account_id": "8baa06b14125b4cb90d30d77055e4cd1",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-12-01",
-	"assets": {
-		"binding": "ASSETS",
-		"directory": "./public"
-	},
+	"routes": [
+		{ "pattern": "test.raanmdornes.com/dnd-quedamos/api/*", "zone_name": "raanmdornes.com" }
+	],
 	"observability": {
 		"enabled": true
 	},
@@ -19,7 +19,7 @@
 		{
 			"binding": "DB",
 			"database_name": "dnd-quedamos",
-			"database_id": "pendiente-de-crear",
+			"database_id": "41101e20-d5dd-4e92-8f1f-bc5db27d9537",
 			"migrations_dir": "migrations"
 		}
 	]
