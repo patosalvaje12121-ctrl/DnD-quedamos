@@ -1,9 +1,10 @@
 import { Hono } from "hono";
 
-const app = new Hono<{ Bindings: CloudflareBindings }>();
+const app = new Hono<{ Bindings: CloudflareBindings }>().basePath("/api");
 
-app.get("/message", (c) => {
-  return c.text("Hello Hono!");
+app.get("/health", async (c) => {
+  await c.env.DB.prepare("SELECT 1").first();
+  return c.json({ ok: true });
 });
 
 export default app;
