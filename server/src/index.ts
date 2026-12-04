@@ -12,6 +12,14 @@ app.use("*", async (c, next) => {
   await next();
 });
 
+// Cuerpo mal formado, campos que faltan o ids que no existen -> 400 en vez de 500
+app.onError((err, c) => {
+  console.error(err);
+  const datosMalos =
+    err instanceof SyntaxError || err instanceof TypeError || /constraint failed|D1_TYPE_ERROR/i.test(String(err.message));
+  return c.body(null, datosMalos ? 400 : 500);
+});
+
 async function esAdmin(db: D1Database, userId: number) {
   const fila = await db
     .prepare("SELECT es_admin FROM usuarios WHERE id = ?")
