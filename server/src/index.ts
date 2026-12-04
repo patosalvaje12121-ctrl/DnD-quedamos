@@ -300,4 +300,162 @@ app.post("/auth/login", async (c) => {
   return c.json(await usuarioJson(db, u));
 });
 
+type FilaChat = {
+  id: number;
+  tipo: "DIRECTO" | "EVENTO";
+  evento_id: number | null;
+  usuario_a: number | null;
+  usuario_b: number | null;
+};
+
+type FilaMensaje = {
+  id: number;
+  chat_id: number;
+  autor_id: number;
+  autor_nombre: string | null;
+  texto: string;
+  timestamp: number;
+};
+
+const SELECT_MENSAJES = `SELECT m.*, u.nombre AS autor_nombre FROM mensajes m
+  LEFT JOIN usuarios u ON u.id = m.autor_id`;
+
+function mensajeJson(m: FilaMensaje) {
+  return {
+    id: m.id,
+    chatId: m.chat_id,
+    autorId: m.autor_id,
+    autorNombre: m.autor_nombre,
+    texto: m.texto,
+    timestamp: m.timestamp,
+  };
+}
+
+// En los chats de evento los participantes son los apuntados al evento
+async function participantesChat(db: D1Database, chat: FilaChat) {
+  if (chat.tipo === "EVENTO") return idsParticipantes(db, chat.evento_id!);
+  return [chat.usuario_a!, chat.usuario_b!];
+}
+
+// En los directos el nombre es el del otro usuario, visto desde viewer
+async function chatJson(db: D1Database, chat: FilaChat, viewer: number | null) {
+  let nombre: string | null | undefined;
+  if (chat.tipo === "EVENTO") {
+    nombre = (await db.prepare("SELECT nombre FROM eventos WHERE id = ?").bind(chat.evento_id).first<{ nombre: string }>())?.nombre;
+  } else {
+    const otro = chat.usuario_a !== viewer ? chat.usuario_a : chat.usuario_b;
+    nombre = (await db.prepare("SELECT nombre FROM usuarios WHERE id = ?").bind(otro).first<{ nombre: string }>())?.nombre;
+  }
+  const ultimo = await db
+    .prepare(`${SELECT_MENSAJES} WHERE m.chat_id = ? ORDER BY m.id DESC LIMIT 1`)
+    .bind(chat.id)
+    .first<FilaMensaje>();
+  return {
+    id: chat.id,
+    nombre: nombre ?? "Chat",
+    tipo: chat.tipo,
+    participantes: await participantesChat(db, chat),
+    eventoId: chat.evento_id,
+    ultimoMensaje: ultimo ? mensajeJson(ultimo) : null,
+  };
+}
+
+function buscarChat(db: D1Database, id: string) {
+  return db.prepare("SELECT * FROM chats WHERE id = ?").bind(Number(id)).first<FilaChat>();
+}
+
+function paramUserId(valor: string | undefined) {
+  const id = Number(valor);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+app.get("/chats", async (c) => {
+  const userId = paramUserId(c.req.query("userId"));
+  if (userId === null) return c.body(null, 400);
+  const db = c.env.DB;
+  const { results } = await db
+    .prepare(
+      `SELECT * FROM chats
+       WHERE (tipo = 'DIRECTO' AND ? IN (usuario_a, usuario_b))
+          OR (tipo = 'EVENTO' AND evento_id IN (SELECT evento_id FROM participantes WHERE usuario_id = ?))`
+    )
+    .bind(userId, userId)
+    .all<FilaChat>();
+  const chats = await Promise.all(results.map((ch) => chatJson(db, ch, userId)));
+  chats.sort((a, b) => (b.ultimoMensaje?.timestamp ?? 0) - (a.ultimoMensaje?.timestamp ?? 0));
+  return c.json(chats);
+});
+
+app.post("/chats/directo", async (c) => {
+  const db = c.env.DB;
+  const { userA, userB } = await c.req.json<{ userA: number; userB: number }>();
+  if (userA === userB) return c.body(null, 400);
+  const existen = await db
+    .prepare("SELECT count(*) AS n FROM usuarios WHERE id IN (?, ?)")
+    .bind(userA, userB)
+    .first<{ n: number }>();
+  if (existen?.n !== 2) return c.body(null, 400);
+
+  const chat =
+    (await db
+      .prepare(
+        `SELECT * FROM chats WHERE tipo = 'DIRECTO'
+         AND ((usuario_a = ? AND usuario_b = ?) OR (usuario_a = ? AND usuario_b = ?))`
+      )
+      .bind(userA, userB, userB, userA)
+      .first<FilaChat>()) ??
+    (await db
+      .prepare("INSERT INTO chats (tipo, usuario_a, usuario_b) VALUES ('DIRECTO', ?, ?) RETURNING *")
+      .bind(userA, userB)
+      .first<FilaChat>());
+  return c.json(await chatJson(db, chat!, userA));
+});
+
+app.get("/chats/:id", async (c) => {
+  const chat = await buscarChat(c.env.DB, c.req.param("id"));
+  if (!chat) return c.body(null, 404);
+  return c.json(await chatJson(c.env.DB, chat, paramUserId(c.req.query("userId"))));
+});
+
+app.get("/chats/:id/mensajes", async (c) => {
+  const db = c.env.DB;
+  const chat = await buscarChat(db, c.req.param("id"));
+  if (!chat) return c.body(null, 404);
+  const desde = Number(c.req.query("desde")) || 0;
+  const { results } = await db
+    .prepare(`${SELECT_MENSAJES} WHERE m.chat_id = ? AND m.id > ? ORDER BY m.id`)
+    .bind(chat.id, desde)
+    .all<FilaMensaje>();
+  return c.json(results.map(mensajeJson));
+});
+
+app.post("/chats/:id/mensajes", async (c) => {
+  const db = c.env.DB;
+  const chat = await buscarChat(db, c.req.param("id"));
+  if (!chat) return c.body(null, 404);
+
+  const b = await c.req.json<{ autorId: number; texto: string }>();
+  const texto = String(b.texto ?? "").trim();
+  if (texto.length === 0 || !(await participantesChat(db, chat)).includes(b.autorId)) {
+    return c.body(null, 400);
+  }
+
+  const { id } = (await db
+    .prepare("INSERT INTO mensajes (chat_id, autor_id, texto, timestamp) VALUES (?, ?, ?, ?) RETURNING id")
+    .bind(chat.id, b.autorId, texto, Date.now())
+    .first<{ id: number }>())!;
+  const creado = await db.prepare(`${SELECT_MENSAJES} WHERE m.id = ?`).bind(id).first<FilaMensaje>();
+  return c.json(mensajeJson(creado!), 201);
+});
+
+// El chat de un evento se crea la primera vez que alguien lo pide
+app.get("/eventos/:id/chat", async (c) => {
+  const db = c.env.DB;
+  const ev = await buscarEvento(db, c.req.param("id"));
+  if (!ev) return c.body(null, 404);
+  await db.prepare("INSERT OR IGNORE INTO chats (tipo, evento_id) VALUES ('EVENTO', ?)").bind(ev.id).run();
+  const chat = await db.prepare("SELECT * FROM chats WHERE evento_id = ?").bind(ev.id).first<FilaChat>();
+  return c.json(await chatJson(db, chat!, paramUserId(c.req.query("userId"))));
+});
+
 export default app;
