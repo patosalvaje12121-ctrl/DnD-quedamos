@@ -45,4 +45,28 @@ app.get("/eventos", async (c) => {
   return c.json(await Promise.all(results.map((e) => eventoJson(c.env.DB, e))));
 });
 
+app.post("/eventos", async (c) => {
+  const b = await c.req.json();
+  const db = c.env.DB;
+  const ev = await db
+    .prepare(
+      `INSERT INTO eventos (nombre, descripcion, fecha, id_image, direccion, latitud, longitud,
+         tipo_actividad, organizador_id, max_participantes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`
+    )
+    .bind(
+      b.nombre, b.descripcion ?? null, b.fecha, b.id_image,
+      b.ubicacion.direccion ?? null, b.ubicacion.latitud, b.ubicacion.longitud,
+      b.tipoActividad ?? null, b.organizadorId, b.maxParticipantes
+    )
+    .first<FilaEvento>();
+
+  await db
+    .prepare("INSERT INTO participantes (evento_id, usuario_id) VALUES (?, ?)")
+    .bind(ev!.id, ev!.organizador_id)
+    .run();
+
+  return c.json(await eventoJson(db, ev!), 201);
+});
+
 export default app;
