@@ -1,6 +1,24 @@
 import { Hono } from "hono";
 
-const app = new Hono<{ Bindings: CloudflareBindings }>().basePath("/api");
+const app = new Hono<{
+  Bindings: CloudflareBindings;
+  Variables: { userId: number | null };
+}>().basePath("/api");
+
+// Prototipo: la app manda el id del usuario actual en esta cabecera (no es seguro)
+app.use("*", async (c, next) => {
+  const id = Number(c.req.header("X-User-Id"));
+  c.set("userId", Number.isInteger(id) && id > 0 ? id : null);
+  await next();
+});
+
+async function esAdmin(db: D1Database, userId: number) {
+  const fila = await db
+    .prepare("SELECT es_admin FROM usuarios WHERE id = ?")
+    .bind(userId)
+    .first<{ es_admin: number }>();
+  return fila?.es_admin === 1;
+}
 
 app.get("/health", async (c) => {
   await c.env.DB.prepare("SELECT 1").first();
@@ -22,10 +40,6 @@ type FilaEvento = {
 };
 
 async function eventoJson(db: D1Database, e: FilaEvento) {
-  const { results } = await db
-    .prepare("SELECT usuario_id FROM participantes WHERE evento_id = ?")
-    .bind(e.id)
-    .all<{ usuario_id: number }>();
   return {
     id: e.id,
     nombre: e.nombre,
@@ -36,7 +50,7 @@ async function eventoJson(db: D1Database, e: FilaEvento) {
     tipoActividad: e.tipo_actividad,
     organizadorId: e.organizador_id,
     maxParticipantes: e.max_participantes,
-    participantes: results.map((r) => r.usuario_id),
+    participantes: await idsParticipantes(db, e.id),
   };
 }
 
@@ -67,6 +81,97 @@ app.post("/eventos", async (c) => {
     .run();
 
   return c.json(await eventoJson(db, ev!), 201);
+});
+
+function buscarEvento(db: D1Database, id: string) {
+  return db.prepare("SELECT * FROM eventos WHERE id = ?").bind(Number(id)).first<FilaEvento>();
+}
+
+app.get("/eventos/:id", async (c) => {
+  const ev = await buscarEvento(c.env.DB, c.req.param("id"));
+  if (!ev) return c.body(null, 404);
+  return c.json(await eventoJson(c.env.DB, ev));
+});
+
+// Editar y cancelar: solo el organizador o un administrador
+async function comprobarGestion(db: D1Database, ev: FilaEvento | null, userId: number | null) {
+  if (!ev) return 404;
+  if (userId === null) return 401;
+  if (ev.organizador_id !== userId && !(await esAdmin(db, userId))) return 403;
+  return null;
+}
+
+app.put("/eventos/:id", async (c) => {
+  const db = c.env.DB;
+  const ev = await buscarEvento(db, c.req.param("id"));
+  const error = await comprobarGestion(db, ev, c.get("userId"));
+  if (error) return c.body(null, error);
+
+  const b = await c.req.json();
+  const editado = await db
+    .prepare(
+      `UPDATE eventos SET nombre = ?, descripcion = ?, fecha = ?, id_image = ?, direccion = ?,
+         latitud = ?, longitud = ?, tipo_actividad = ?, max_participantes = ?
+       WHERE id = ? RETURNING *`
+    )
+    .bind(
+      b.nombre, b.descripcion ?? null, b.fecha, b.id_image,
+      b.ubicacion.direccion ?? null, b.ubicacion.latitud, b.ubicacion.longitud,
+      b.tipoActividad ?? null, b.maxParticipantes, ev!.id
+    )
+    .first<FilaEvento>();
+
+  return c.json(await eventoJson(db, editado!));
+});
+
+app.delete("/eventos/:id", async (c) => {
+  const db = c.env.DB;
+  const ev = await buscarEvento(db, c.req.param("id"));
+  const error = await comprobarGestion(db, ev, c.get("userId"));
+  if (error) return c.body(null, error);
+
+  await db.prepare("DELETE FROM eventos WHERE id = ?").bind(ev!.id).run();
+  return c.body(null, 204);
+});
+
+async function idsParticipantes(db: D1Database, eventoId: number) {
+  const { results } = await db
+    .prepare("SELECT usuario_id FROM participantes WHERE evento_id = ?")
+    .bind(eventoId)
+    .all<{ usuario_id: number }>();
+  return results.map((r) => r.usuario_id);
+}
+
+app.get("/eventos/:id/participantes", async (c) => {
+  const ev = await buscarEvento(c.env.DB, c.req.param("id"));
+  if (!ev) return c.body(null, 404);
+  return c.json(await idsParticipantes(c.env.DB, ev.id));
+});
+
+app.post("/eventos/:id/participantes", async (c) => {
+  const db = c.env.DB;
+  const ev = await buscarEvento(db, c.req.param("id"));
+  if (!ev) return c.body(null, 404);
+
+  const { usuarioId } = await c.req.json<{ usuarioId: number }>();
+  const apuntados = await idsParticipantes(db, ev.id);
+  if (apuntados.includes(usuarioId) || apuntados.length >= ev.max_participantes) {
+    return c.body(null, 409);
+  }
+
+  await db
+    .prepare("INSERT INTO participantes (evento_id, usuario_id) VALUES (?, ?)")
+    .bind(ev.id, usuarioId)
+    .run();
+  return c.body(null, 201);
+});
+
+app.delete("/eventos/:id/participantes/:usuarioId", async (c) => {
+  const { meta } = await c.env.DB
+    .prepare("DELETE FROM participantes WHERE evento_id = ? AND usuario_id = ?")
+    .bind(Number(c.req.param("id")), Number(c.req.param("usuarioId")))
+    .run();
+  return c.body(null, meta.changes > 0 ? 204 : 404);
 });
 
 export default app;
