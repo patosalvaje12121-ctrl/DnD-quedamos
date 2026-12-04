@@ -1,9 +1,15 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 
 const app = new Hono<{
   Bindings: CloudflareBindings;
   Variables: { userId: number | null };
 }>().basePath("/api");
+
+// CORS: el navegador bloquea las respuestas de otro origen (dominio/puerto) salvo que el servidor
+// lo permita. Solo afecta a la versión web; Android, escritorio y curl lo ignoran.
+// "*" acepta cualquier origen: vale para el prototipo, en producción se pondría solo nuestro dominio.
+app.use("*", cors());
 
 // Prototipo: la app manda el id del usuario actual en esta cabecera (no es seguro)
 app.use("*", async (c, next) => {
