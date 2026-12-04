@@ -21,10 +21,10 @@ import com.example.dnd_quedamos.core.session.CurrentUserProvider
  * URL base de la API. Debe terminar en "/" para que las rutas relativas
  * ("eventos", "usuarios/3"...) se añadan detrás en lugar de reemplazar el último segmento.
  *
- * Ahora apunta al servidor local (cd server && npm run dev): vale para escritorio y web.
- * TODO: cambiar por la URL de workers.dev al desplegar (el emulador de Android no ve "localhost").
+ * Servidor desplegado en Cloudflare. Para probar en local: "http://localhost:8787/api/"
+ * (cd server && npm run dev).
  */
-const val BASE_URL = "http://localhost:8787/api/"
+const val BASE_URL = "https://test.raanmdornes.com/dnd-quedamos/api/"
 
 /**
  * Configuración de JSON compartida por toda la app.
