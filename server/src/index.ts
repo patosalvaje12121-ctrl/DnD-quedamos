@@ -7,4 +7,42 @@ app.get("/health", async (c) => {
   return c.json({ ok: true });
 });
 
+type FilaEvento = {
+  id: number;
+  nombre: string;
+  descripcion: string | null;
+  fecha: string;
+  id_image: number;
+  direccion: string | null;
+  latitud: number;
+  longitud: number;
+  tipo_actividad: string | null;
+  organizador_id: number;
+  max_participantes: number;
+};
+
+async function eventoJson(db: D1Database, e: FilaEvento) {
+  const { results } = await db
+    .prepare("SELECT usuario_id FROM participantes WHERE evento_id = ?")
+    .bind(e.id)
+    .all<{ usuario_id: number }>();
+  return {
+    id: e.id,
+    nombre: e.nombre,
+    descripcion: e.descripcion,
+    fecha: e.fecha,
+    id_image: e.id_image,
+    ubicacion: { direccion: e.direccion, latitud: e.latitud, longitud: e.longitud },
+    tipoActividad: e.tipo_actividad,
+    organizadorId: e.organizador_id,
+    maxParticipantes: e.max_participantes,
+    participantes: results.map((r) => r.usuario_id),
+  };
+}
+
+app.get("/eventos", async (c) => {
+  const { results } = await c.env.DB.prepare("SELECT * FROM eventos").all<FilaEvento>();
+  return c.json(await Promise.all(results.map((e) => eventoJson(c.env.DB, e))));
+});
+
 export default app;
