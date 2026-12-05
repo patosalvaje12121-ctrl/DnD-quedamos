@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class MapaUiState(
-    val eventos: List<DataEvento> = emptyList<DataEvento>(),
+    val eventos: List<DataEvento> = emptyList(),
     val eventoSeleccionado: DataEvento? = null,
     val usuarioActualId: Int? = null,
     val mensajeFeedback: String? = null,
@@ -40,31 +40,20 @@ class MapaViewModel(
     }
 
     fun cargarEventos() {
-        var listaEventosActuales: MutableList<DataEvento> = mutableListOf<DataEvento>()
-
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true, error = null) }
             managerMapaUseCase.obtenerEventos()
                 .onSuccess { lista ->
                     _uiState.update { current ->
-                        // Recorremos la lista y solo nos quedamos con los que no han pasado ya
-                        for (event in lista){
-                            if(!event.esPasado()){
-                                listaEventosActuales.add(event)
-                            }
-                        }
-
                         // Si hay un evento seleccionado, actualizamos sus plazas en tiempo real
                         val actualizado = current.eventoSeleccionado?.let { sel ->
-                            listaEventosActuales.find { it.id == sel.id }
+                            lista.find { it.id == sel.id }
                         }
-                        
                         current.copy(
-                            eventos = listaEventosActuales,
+                            eventos = lista,
                             eventoSeleccionado = actualizado ?: current.eventoSeleccionado,
                             cargando = false
                         )
-
                     }
                 }
                 .onFailure { excepcion ->
@@ -104,8 +93,7 @@ class MapaViewModel(
                     mostrarMensajeTemporal("Te has desapuntado del evento")
                 }
                 .onFailure { e ->
-                    mostrarMensajeTemporal(e.message?:"")
-                //_uiState.update { it.copy(error = e.message) }
+                    _uiState.update { it.copy(error = e.message) }
                 }
         }
     }

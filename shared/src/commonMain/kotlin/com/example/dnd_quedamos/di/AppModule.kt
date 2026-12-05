@@ -54,13 +54,13 @@ import com.example.dnd_quedamos.features.insignia.domain.usecase.InsigniasUseCas
  * true  -> las peticiones las contesta el servidor falso (core/network/FakeApiEngine.kt)
  * false -> las peticiones van a la API real (BASE_URL en core/network/HttpClientFactory.kt)
  */
-const val USE_FAKE_API = false
+const val USE_FAKE_API = true
 
 // Red: un único HttpClient compartido por todas las Api de la app
 val networkModule = module {
     single<HttpClient> {
         if (USE_FAKE_API) createHttpClient(createFakeApiEngine(get<CurrentUserProvider>()))
-        else createHttpClient(currentUserProvider = get<CurrentUserProvider>())
+        else createHttpClient()
     }
 }
 
