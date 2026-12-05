@@ -58,7 +58,6 @@ class MapaViewModel(
                         val actualizado = current.eventoSeleccionado?.let { sel ->
                             listaEventosActuales.find { it.id == sel.id }
                         }
-
                         current.copy(
                             eventos = listaEventosActuales,
                             eventoSeleccionado = actualizado ?: current.eventoSeleccionado,
