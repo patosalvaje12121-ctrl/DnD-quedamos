@@ -58,7 +58,7 @@ class MapaViewModel(
                         val actualizado = current.eventoSeleccionado?.let { sel ->
                             listaEventosActuales.find { it.id == sel.id }
                         }
-
+                        
                         current.copy(
                             eventos = listaEventosActuales,
                             eventoSeleccionado = actualizado ?: current.eventoSeleccionado,
@@ -105,7 +105,7 @@ class MapaViewModel(
                 }
                 .onFailure { e ->
                     mostrarMensajeTemporal(e.message?:"")
-                    //_uiState.update { it.copy(error = e.message) }
+                //_uiState.update { it.copy(error = e.message) }
                 }
         }
     }
