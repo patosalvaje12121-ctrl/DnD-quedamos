@@ -8,18 +8,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.IconButton
@@ -36,40 +32,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import com.example.dnd_quedamos.core.ui.componentes.DndPanel
-import com.example.dnd_quedamos.core.ui.componentes.SkinPanel
-import com.example.dnd_quedamos.core.ui.fondo.Fondo
-import com.example.dnd_quedamos.features.evento.data.remote.dto.EventoDto
 import com.example.dnd_quedamos.features.mapa.presentation.MapaViewModel
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.io.files.SystemFileSystem
 import org.koin.compose.viewmodel.koinViewModel
 import org.maplibre.compose.camera.CameraPosition
-import org.maplibre.compose.camera.CameraState
 import org.maplibre.compose.camera.rememberCameraState
 import org.maplibre.compose.location.rememberDefaultLocationProvider
-import org.maplibre.compose.location.LocationTrackingEffect
 import org.maplibre.compose.location.*
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.style.BaseStyle
-import org.maplibre.spatialk.geojson.Position
-import org.maplibre.spatialk.units.Length
-import org.maplibre.spatialk.units.extensions.meters
 import kotlin.let
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.TimeSource
+import org.maplibre.compose.util.ClickResult
+import org.maplibre.spatialk.geojson.Position
 
 @Composable
 fun VistaMainMapa(
@@ -113,7 +93,39 @@ fun VistaMainMapa(
             modifier = Modifier.fillMaxSize(),
             baseStyle = BaseStyle.Uri("https://tiles.openfreemap.org/styles/liberty"),
             cameraState = cameraState,
-            zoomRange = 1.0f..22.0f
+            zoomRange = 1.0f..22.0f,
+            onMapClick = { _, clic ->
+                val projection = cameraState
+                if (permissionState.getPlatform != "web" || projection == null) {
+                    ClickResult.Pass // Android y desktop no necesitan este fix
+                } else {
+                    val radioToque = 14f // en dp: círculo + borde + un pequeño margen
+
+                    // Distancia al cuadrado entre el clic y cada evento
+                    val masCercano = uiState.eventos
+                        .map { evento ->
+                            val punto = projection.screenLocationFromPosition(
+                                Position(
+                                    longitude = evento.ubicacion.longitud,
+                                    latitude = evento.ubicacion.latitud
+                                )
+                            )
+                            val dx = (punto!!.x - clic.x).value
+                            val dy = (punto!!.y - clic.y).value
+                            evento to (dx * dx + dy * dy)
+                        }
+                        .filter { (_, distancia) -> distancia <= radioToque * radioToque }
+                        .minByOrNull { (_, distancia) -> distancia }
+                        ?.first
+
+                    if (masCercano != null) {
+                        viewModel.seleccionarEvento(masCercano)
+                        ClickResult.Consume
+                    } else {
+                        ClickResult.Pass
+                    }
+                }
+            }
         ) {
             if (permissionState.isGranted) {
                 // Punto azul del usuario
