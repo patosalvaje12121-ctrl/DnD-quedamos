@@ -49,6 +49,7 @@ import com.example.dnd_quedamos.features.usuario.data.repository.RepositoryUsuar
 import com.example.dnd_quedamos.features.mapa.domain.usecase.ManagerMapaUseCase
 import com.example.dnd_quedamos.features.mapa.presentation.MapaViewModel
 import com.example.dnd_quedamos.features.insignia.domain.usecase.InsigniasUseCase
+import com.example.dnd_quedamos.features.mapa.presentation.MapaSeleccionarViewModel
 
 /**
  * true  -> las peticiones las contesta el servidor falso (core/network/FakeApiEngine.kt)
@@ -132,6 +133,7 @@ val usuarioModule = module {
 val mapaModule = module {
     factoryOf(::ManagerMapaUseCase)
     viewModelOf(::MapaViewModel)
+    viewModelOf(::MapaSeleccionarViewModel)
 }
 
 val insigniaModule = module {
