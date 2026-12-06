@@ -134,14 +134,6 @@ fun VistaMainMapa(
             )
         }
 
-        EventosMapOverlay(
-            eventos = uiState.eventos,
-            usuarioActualId = uiState.usuarioActualId,
-            viewModel = viewModel,
-            cameraState = cameraState,
-            onEventoSelected = { evento -> viewModel.seleccionarEvento(evento) }
-        )
-
         // Card con detalle del evento si el usuario hace clic en un evento
         uiState.eventoSeleccionado?.let { evento ->
             Card(
