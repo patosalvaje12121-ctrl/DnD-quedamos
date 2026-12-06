@@ -71,7 +71,7 @@ class FormularioEventoViewModel(
         // Errores de formato. El resto (fecha pasada, nombre vacío...) los comprueba el caso de uso
         val errorFormato = when {
             fecha == null -> errorFechaHora(campos.fecha, campos.hora)
-            latitud == null || longitud == null -> "Latitud y longitud tienen que ser números"
+            latitud == null || longitud == null -> "Debes seleccionar una ubicación"
             plazas == null -> "Las plazas tienen que ser un número"
             else -> null
         }
