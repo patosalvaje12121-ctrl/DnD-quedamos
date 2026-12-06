@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -186,6 +187,7 @@ fun Formulario(
 
     // Variables necesarias para coger la ubicación del usuario
     val permissionState = rememberLocationPermissionState()
+    var mostrarMensajePermisos: Boolean by remember { mutableStateOf(false) }
 
     val locationState = rememberLocationState(
         provider = rememberDefaultLocationProvider(),
@@ -200,6 +202,37 @@ fun Formulario(
     OutlinedTextField(fecha, { fecha = it }, label = { Text("Fecha (dd/MM/yyyy)") }, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(hora, { hora = it }, label = { Text("Hora (HH:mm)") }, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(direccion, { direccion = it }, label = { Text("Dirección") }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(plazas, { plazas = it }, label = { Text("Plazas máximas") }, modifier = Modifier.fillMaxWidth())
+
+    if (!permissionState.isGranted && mostrarMensajePermisos) {
+        Card(
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(),
+            elevation = CardDefaults.cardElevation(8.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "La ubicación está desactivada. Actívala para poder usar tu ubicación.",
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Row(Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 0.dp)){
+                    Button(onClick = { mostrarMensajePermisos = false }) {
+                        Text("Cancelar")
+                    }
+                    Button(onClick = { permissionState.requestPermission() }) {
+                        Text("Activar ubicación")
+                    }
+                }
+            }
+        }
+    }
+
     Box(Modifier.fillMaxWidth()){
         val MARGEN_UBICACION_USUARIO_METROS = 25.0
         val userPos = locationState.location?.position?.value
@@ -227,8 +260,13 @@ fun Formulario(
                     disabledContainerColor = Color(0xFFA39CAC),
                     disabledContentColor = Color(0xFFFFFFFF)),
                 onClick = {
-                    latitud = locationState.location?.position?.value?.latitude
-                    longitud = locationState.location?.position?.value?.longitude
+                    if (permissionState.isGranted) {
+                        latitud = locationState.location?.position?.value?.latitude
+                        longitud = locationState.location?.position?.value?.longitude
+                    }
+                    else{
+                        mostrarMensajePermisos = true
+                    }
                 }
             ){ Text("Usar ubicación actual") }
 
@@ -251,7 +289,7 @@ fun Formulario(
         }
     }
 
-    OutlinedTextField(plazas, { plazas = it }, label = { Text("Plazas máximas") }, modifier = Modifier.fillMaxWidth())
+
 
     error?.let { error ->
         Box(Modifier
