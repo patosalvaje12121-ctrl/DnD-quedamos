@@ -13,6 +13,9 @@ import org.maplibre.compose.sources.rememberGeoJsonSource
 import org.maplibre.compose.util.ClickResult
 import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
 
 @Composable
 actual fun EventosMapLayer(
@@ -23,35 +26,35 @@ actual fun EventosMapLayer(
     onEventoSelected: (DataEvento) -> Unit
 ) {
     for (evento in eventos) {
-        val estaApuntado = usuarioActualId != null && usuarioActualId in evento.participantes
-        val colorEvento = when {
-            estaApuntado -> Color(0xFF9C27B0)            // Morado
-            evento.plazasLibres > 0 -> Color(0xFF4CAF50) // Verde
-            else -> Color(0xFFFB5050)                    // Rojo
-        }
+        key(evento.id) {
+            val eventoActual by rememberUpdatedState(evento)
+            val onSelected by rememberUpdatedState(onEventoSelected)
+            val estaApuntado = usuarioActualId != null && usuarioActualId in evento.participantes
+            val colorEvento = when {
+                estaApuntado -> Color(0xFF9C27B0)            // Morado
+                evento.plazasLibres > 0 -> Color(0xFF4CAF50) // Verde
+                else -> Color(0xFFFB5050)                    // Rojo
+            }
 
-        val source = rememberGeoJsonSource(
-            data = GeoJsonData.Features(
-                Point(
-                    Position(
-                        longitude = evento.ubicacion.longitud,
-                        latitude = evento.ubicacion.latitud
+            val source = rememberGeoJsonSource(
+                data = GeoJsonData.Features(
+                    Point(
+                        Position(
+                            longitude = evento.ubicacion.longitud,
+                            latitude = evento.ubicacion.latitud
+                        )
                     )
                 )
             )
-        )
 
-        CircleLayer(
-            id = "layer-evento-${evento.id}",
-            source = source,
-            color = const(colorEvento),
-            radius = const(10.dp),
-            strokeColor = const(Color.White),
-            strokeWidth = const(2.dp),
-            onClick = {
-                onEventoSelected(evento)
-                ClickResult.Consume
-            }
-        )
+            CircleLayer(
+                id = "layer-evento-${evento.id}",
+                source = source,
+                color = const(colorEvento),
+                radius = const(10.dp),
+                strokeColor = const(Color.White),
+                strokeWidth = const(2.dp)
+            )
+        }
     }
 }

@@ -46,25 +46,17 @@ class MapaViewModel(
             _uiState.update { it.copy(cargando = true, error = null) }
             managerMapaUseCase.obtenerEventos()
                 .onSuccess { lista ->
+                    // Filtramos la lista y solo nos quedamos con los que no han pasado ya
+                    val actuales = lista.filter { !it.esPasado() }
                     _uiState.update { current ->
-                        // Recorremos la lista y solo nos quedamos con los que no han pasado ya
-                        for (event in lista){
-                            if(!event.esPasado()){
-                                listaEventosActuales.add(event)
-                            }
-                        }
-
-                        // Si hay un evento seleccionado, actualizamos sus plazas en tiempo real
                         val actualizado = current.eventoSeleccionado?.let { sel ->
-                            listaEventosActuales.find { it.id == sel.id }
+                            actuales.find { it.id == sel.id }
                         }
-
                         current.copy(
-                            eventos = listaEventosActuales,
+                            eventos = actuales,
                             eventoSeleccionado = actualizado ?: current.eventoSeleccionado,
                             cargando = false
                         )
-
                     }
                 }
                 .onFailure { excepcion ->
