@@ -221,12 +221,19 @@ fun Formulario(
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyMedium
                 )
-                Row(Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 0.dp)){
+                Row(Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 3.dp, vertical = 0.dp),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        space = 6.dp,
+                        alignment = Alignment.CenterHorizontally
+                    )
+                ){
                     Button(onClick = { mostrarMensajePermisos = false }) {
                         Text("Cancelar")
                     }
                     Button(onClick = { permissionState.requestPermission() }) {
-                        Text("Activar ubicación")
+                        Text("Activar")
                     }
                 }
             }
