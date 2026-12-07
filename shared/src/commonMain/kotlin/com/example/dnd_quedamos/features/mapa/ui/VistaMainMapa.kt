@@ -54,6 +54,7 @@ import org.maplibre.spatialk.geojson.Position
 @Composable
 fun VistaMainMapa(
     modifier: Modifier = Modifier,
+    abrirDetalleEvento: (eventoId: Int) -> Unit = {},
     viewModel: MapaViewModel = koinViewModel()
 ) {
     // Estado de la pantalla desde el ViewModel
@@ -185,30 +186,41 @@ fun VistaMainMapa(
                         modifier = Modifier.padding(top = 4.dp)
                     )
 
-                    // Boton Apuntarse/Desapuntarse
+                    // Boton Apuntarse/Desapuntarse y de ver evento
                     val estoyApuntado = uiState.usuarioActualId != null && uiState.usuarioActualId in evento.participantes
 
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        horizontalArrangement = Arrangement.End
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (evento.organizadorId == uiState.usuarioActualId) {
-                            Text("Eres el organizador", style = MaterialTheme.typography.labelMedium)
-                        } else if (estoyApuntado) {
-                            Button(
-                                onClick = { mostrarConfirmacionDesapuntar = true },
-                                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.error
+                        Button(
+                            onClick = { abrirDetalleEvento(evento.id) }
+                        ) {
+                            Text("Ver evento")
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (evento.organizadorId == uiState.usuarioActualId) {
+                                Text(
+                                    "Eres el organizador",
+                                    style = MaterialTheme.typography.labelMedium
                                 )
-                            ) {
-                                Text("Desapuntarse")
-                            }
-                        } else {
-                            Button(
-                                onClick = { viewModel.unirseAEvento(evento.id) },
-                                enabled = evento.plazasLibres > 0
-                            ) {
-                                Text(if (evento.plazasLibres > 0) "Apuntarse" else "Completo")
+                            } else if (estoyApuntado) {
+                                Button(
+                                    onClick = { mostrarConfirmacionDesapuntar = true },
+                                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.error
+                                    )
+                                ) {
+                                    Text("Desapuntarse")
+                                }
+                            } else {
+                                Button(
+                                    onClick = { viewModel.unirseAEvento(evento.id) },
+                                    enabled = evento.plazasLibres > 0
+                                ) {
+                                    Text(if (evento.plazasLibres > 0) "Apuntarse" else "Completo")
+                                }
                             }
                         }
                     }
