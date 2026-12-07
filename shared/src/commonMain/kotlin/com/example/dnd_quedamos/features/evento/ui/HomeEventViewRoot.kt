@@ -65,6 +65,15 @@ import com.example.dnd_quedamos.features.evento.presentation.EventoViewModel
 import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import com.example.dnd_quedamos.features.evento.domain.model.TipoActividad
 
 private const val BASE_CARD_WIDTH_DP = 220f
 private const val BASE_TITLE_SP      = 8f
@@ -86,22 +95,108 @@ fun HomeEventViewRoot(
     var mostrarFiltro by remember { mutableStateOf(false) }
 
     if (mostrarFiltro) {
-        // reutilizamos el formulario de crear evento para filtrar
+        var nombre by remember { mutableStateOf(uiState.nombreFiltro) }
+        var tipo by remember { mutableStateOf(uiState.tipoFiltro) }
+        var plazas by remember { mutableStateOf(uiState.minimoPlazas.toString()) }
+        var fechaMasCercana by remember { mutableStateOf(uiState.fechaMasCercana) }
+
         Column(
-            modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             TextButton(onClick = { mostrarFiltro = false }) { Text("← Volver") }
-            Formulario(
-                original = null,
-                error = null,
-                onGuardar = { campos ->
-                    viewModel.filtrar(campos)
-                    mostrarFiltro = false
-                },
-                titulo = "Filtrar eventos",
-                textoBoton = "Filtrar",
+            Text(
+                text = "Filtrar eventos",
+                style = MaterialTheme.typography.headlineSmall
             )
+
+            // Buscador por nombre
+            OutlinedTextField(
+                value = nombre,
+                onValueChange = { nombre = it },
+                label = { Text("Buscar por nombre") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            // Filtro por tipo de actividad
+            Text("Tipo de actividad")
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    FilterChip(
+                        selected = tipo == null,
+                        onClick = { tipo = null },
+                        label = { Text("Todos") }
+                    )
+                }
+
+                items(TipoActividad.entries) { actividad ->
+                    FilterChip(
+                        selected = tipo == actividad,
+                        onClick = { tipo = actividad },
+                        label = {
+                            Text(actividad.name.replace("_", " "))
+                        }
+                    )
+                }
+            }
+
+            // Filtro por plazas libres
+            OutlinedTextField(
+                value = plazas,
+                onValueChange = { valor ->
+                    if (valor.isEmpty() ||
+                        (valor.toIntOrNull()?.let { it >= 0 } == true)
+                    ) {
+                        plazas = valor
+                    }
+                },
+                label = { Text("Mínimo de plazas libres") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            // Ordenar por fecha
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = fechaMasCercana,
+                    onCheckedChange = { fechaMasCercana = it }
+                )
+
+                Text("Ordenar por fecha más cercana")
+            }
+
+            // Aplicar filtros
+            Button(
+                onClick = {
+                    viewModel.filtrar(
+                        nombre,
+                        tipo,
+                        plazas.toIntOrNull() ?: 0,
+                        fechaMasCercana
+                    )
+                    mostrarFiltro = false
+                }
+            ) {
+                Text("Aplicar filtros")
+            }
+
+            // Quitar filtros
+            TextButton(
+                onClick = {
+                    viewModel.quitarFiltro()
+                    mostrarFiltro = false
+                }
+            ) {
+                Text("Quitar filtros")
+            }
         }
         return
     }
@@ -168,6 +263,25 @@ fun HomeEventViewRoot(
             contentPadding = PaddingValues(16.dp),
             verticalItemSpacing = 12.dp
         ) {
+            // Botón para abrir los filtros
+            item(span = StaggeredGridItemSpan.FullLine) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Button(
+                        onClick = { mostrarFiltro = true }
+                    ) {
+                        Text("Filtros")
+                    }
+                }
+            }
+            // Mensaje si no hay resultados
+            if (uiState.dataEventos.isEmpty()) {
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    Text("No hay eventos disponibles")
+                }
+            }
             items(
                 items = uiState.dataEventos,
                 key = { it.id },
