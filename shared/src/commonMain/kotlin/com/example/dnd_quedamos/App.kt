@@ -131,7 +131,11 @@ fun App(
                         )
                     }
                     composable<Route.MainMap> {
-                        VistaMainMapa()
+                        VistaMainMapa(
+                            abrirDetalleEvento = { eventoId ->
+                                navController.navigate(Route.InspectEvent(eventoId))
+                            }
+                        )
                     }
 
                     // ---------- Usuario ----------
