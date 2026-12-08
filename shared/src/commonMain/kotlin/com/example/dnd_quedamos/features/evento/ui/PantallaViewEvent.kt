@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.dnd_quedamos.core.ui.componentes.AccionBoton
 import com.example.dnd_quedamos.core.ui.componentes.DndBoton
 import com.example.dnd_quedamos.core.ui.componentes.DndPanel
+import com.example.dnd_quedamos.core.ui.componentes.Separator
 import com.example.dnd_quedamos.core.ui.componentes.SeparatorOr
 import com.example.dnd_quedamos.core.ui.skins.DndSkins
 import com.example.dnd_quedamos.features.evento.presentation.DetalleEventoViewModel
@@ -62,22 +63,6 @@ fun PantallaViewEvent(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // ── Top bar ──────────────────────────────────────────────
-            if(showBack)
-            {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    DndBoton(
-                        onClick = onBack,
-                        skin = DndSkins.Botones.principal_fino,
-                    ) {
-                        Text("←")
-                    }
-                }
-            }
-
             if (uiState.error != null) {
                 Text(
                     text = "Error: ${uiState.error}",
@@ -98,11 +83,11 @@ fun PantallaViewEvent(
             } else {
                 // ── Header ───────────────────────────────────────────
                 DndPanel(
-                    skin = DndSkins.filaChat,
+                    skin = DndSkins.filaPanel,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(16.dp).fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
@@ -119,25 +104,28 @@ fun PantallaViewEvent(
                             Text(
                                 text = "📍 ${evento.ubicacion.direccion}",
                                 style = MaterialTheme.typography.bodyMedium,
+                                modifier= Modifier.align(Alignment.End)
                             )
                         }
                     }
                 }
 
                 // ── Details ──────────────────────────────────────────
+                Text("Detalles",
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(10.dp, 0.dp)
+                )
+
                 DndPanel(
-                    skin = DndSkins.filaChat,
+                    skin = DndSkins.filaPanel,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         InfoRow("Organizador", nombre(evento.organizadorId))
-                        InfoRow(
-                            "Plazas",
-                            "${evento.participantes.size}/${evento.maxParticipantes}",
-                        )
+                        InfoRow("Plazas", "${evento.participantes.size}/${evento.maxParticipantes}")
                         InfoRow(
                             "Participantes",
                             if (evento.participantes.isEmpty()) "—"
@@ -148,19 +136,19 @@ fun PantallaViewEvent(
 
                 // ── Description ──────────────────────────────────────
                 if (evento.descripcion.isNotBlank()) {
+                    Text(
+                        text = "Descripción",
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.padding(10.dp, 0.dp)
+                    )
                     DndPanel(
-                        skin = DndSkins.filaChat,
+                        skin = DndSkins.filaPanel,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Text(
-                                text = "Descripción",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                            )
                             Text(
                                 text = evento.descripcion,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -178,15 +166,15 @@ fun PantallaViewEvent(
                     AccionBoton(
                         texto = "Desapuntarme",
                         onClick = viewModel::desapuntarse,
-                        modifier = Modifier.fillMaxWidth(),
-                        skin = DndSkins.Botones.secundario,
+                        modifier = Modifier.fillMaxWidth(0.995f).align(Alignment.CenterHorizontally),
+                        skin = DndSkins.Botones.terciario,
                     )
                 }
                 if (puedeApuntarse && !apuntado && !evento.estaCompleto) {
                     AccionBoton(
                         texto = "Apuntarme",
                         onClick = viewModel::apuntarse,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth(0.995f).align(Alignment.CenterHorizontally),
                         skin = DndSkins.Botones.principal,
                     )
                 }
@@ -194,8 +182,8 @@ fun PantallaViewEvent(
                 AccionBoton(
                     texto = "Chat del evento",
                     onClick = onAbrirChat,
-                    modifier = Modifier.fillMaxWidth(),
-                    skin = DndSkins.Botones.secundario,
+                    modifier = Modifier.fillMaxWidth(0.995f).align(Alignment.CenterHorizontally),
+                    skin = DndSkins.Botones.terciario,
                 )
 
                 // ── Manage actions ───────────────────────────────────
@@ -208,19 +196,28 @@ fun PantallaViewEvent(
                         DndBoton(
                             onClick = onEditar,
                             modifier = Modifier.weight(1f),
-                            skin = DndSkins.Botones.texto,
+                            skin = DndSkins.Botones.principal_fino,
                         ) {
                             Text("Editar")
                         }
                         DndBoton(
                             onClick = { confirmarBorrado = true },
                             modifier = Modifier.weight(1f),
-                            skin = DndSkins.Botones.texto,
+                            skin = DndSkins.Botones.principal_fino,
                         ) {
                             Text("Borrar")
                         }
                     }
                 }
+            }
+
+            if (showBack) {
+                Separator()
+                DndBoton(
+                    onClick = onBack,
+                    skin = DndSkins.Botones.principal_fino,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(4.dp),
+                ) { Text("←") }
             }
         }
 
@@ -232,32 +229,30 @@ fun PantallaViewEvent(
                 },
                 onCancelar = { confirmarBorrado = false },
             )
+
         }
     }
-
 }
 
 @Composable
 private fun InfoRow(label: String, value: String) {
-    Row(
+    DndPanel(
+        skin = DndSkins.filaInPanel,
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            textAlign = TextAlign.End,
+        Row(
             modifier = Modifier
-                .weight(2f)
-                .padding(start = 12.dp),
-        )
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(label)
+            Text(
+                text = value,
+                modifier = Modifier.weight(1f),   // takes the remaining width and wraps if needed
+                textAlign = TextAlign.End,
+            )
+        }
     }
 }

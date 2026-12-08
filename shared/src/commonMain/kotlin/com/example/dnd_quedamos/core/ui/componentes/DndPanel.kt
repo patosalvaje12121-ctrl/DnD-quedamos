@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.dnd_quedamos.core.ui.fondo.Fondo
 import com.example.dnd_quedamos.core.ui.fondo.fondo
@@ -54,12 +55,13 @@ fun DndPanel(
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     trailing: (@Composable BoxScope.() -> Unit)? = null,
+    trailingSize: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val pulsable = if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier
 
     val inset = skin.fondo.paddingInterno()
-    val endInset = inset.calculateEndPadding(LocalLayoutDirection.current)
+    val endInset = inset.calculateEndPadding(LocalLayoutDirection.current).plus(trailingSize)
 
     Box(
         modifier = modifier

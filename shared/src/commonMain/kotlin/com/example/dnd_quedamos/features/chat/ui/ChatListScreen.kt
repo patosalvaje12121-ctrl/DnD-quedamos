@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -36,7 +37,6 @@ import com.example.dnd_quedamos.features.chat.presentation.ChatListUiState
 import com.example.dnd_quedamos.features.chat.presentation.ChatListViewModel
 import com.example.dnd_quedamos.features.usuario.presentation.ViewUserViewModel
 import com.example.dnd_quedamos.features.usuario.ui.AvatarUsuario
-import kotlinx.coroutines.flow.StateFlow
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -136,18 +136,36 @@ private fun ChatRowLayout(
     {
         DndPanel (
             modifier = Modifier.fillMaxWidth(),
-            skin = DndSkins.filaChat,
+            skin = DndSkins.filaPanel,
             onClick = onClick,
             trailing = {
                 chat.ultimoMensaje?.let {
-                    Text(
-                        text = formatearHora(it.timestamp),
-                        fontSize = 18.sp,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
+                    Box(
+                        modifier = Modifier
+                            .padding(6.dp)
+                            .fillMaxSize()
+                            .wrapContentSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        // Background layer: takes the Box's size, which is set by the Text
+                        DndPanel(
+                            skin = DndSkins.filaInPanel,
+                            modifier = Modifier.fillMaxSize()
+                        ) {}
+
+                        // Foreground: drawn over the panel, not laid out inside it
+                        Text(
+                            text = formatearHora(it.timestamp),
+                            fontSize = 18.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                        )
+                    }
+
                 }
-            }
+            },
+            trailingSize = 90.dp
         ) {
             ChatRowContent(chat, imageID)
         }

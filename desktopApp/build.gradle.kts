@@ -22,11 +22,22 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "com.example.dnd_quedamos.MainKt"
-
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.example.dnd_quedamos"
             packageVersion = "1.0.0"
+
+            nativeDistributions {
+                macOS {
+                    iconFile.set(project.file("Mascot.icns"))
+                }
+                windows {
+                    iconFile.set(project.file("Mascot.ico"))
+                }
+                linux {
+                    iconFile.set(project.file("Mascot.png"))
+                }
+            }
         }
     }
 }

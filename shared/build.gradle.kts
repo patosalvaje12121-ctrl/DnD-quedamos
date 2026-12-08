@@ -116,6 +116,7 @@ kotlin {
 
 compose.resources {
     // Set a custom package path for the Res class
+    publicResClass = true
     packageOfResClass = "com.example.dnd_quedamos.resources" // You can use any package you like
     // Force the Res class to always be generated
     generateResClass = always
