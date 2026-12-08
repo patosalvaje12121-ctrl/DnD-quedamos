@@ -1,10 +1,13 @@
 package com.example.dnd_quedamos
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -27,13 +30,16 @@ import com.example.dnd_quedamos.features.evento.ui.PantallaGestion
 import com.example.dnd_quedamos.features.evento.ui.PantallaViewEvent
 import com.example.dnd_quedamos.features.mapa.ui.VistaMainMapa
 import com.example.dnd_quedamos.features.usuario.ui.ViewUserRoot
+import com.example.dnd_quedamos.resources.Res
+import com.example.dnd_quedamos.resources.app_logo
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun App(
     toScreen: Route? = null
 ) {
     val navController = rememberNavController();
-    val destinoActual = navController.currentBackStackEntryAsState().value?.destination
+    //val destinoActual = navController.currentBackStackEntryAsState().value?.destination
 
     setSingletonImageLoaderFactory { context ->
         ImageLoader.Builder(context)
@@ -52,7 +58,13 @@ fun App(
                 topBar = {
                     CenterAlignedTopAppBar(
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                        title = { Text("DnD Quedamos", fontWeight = FontWeight.Bold) }
+                        title = { Image(
+                            painter = painterResource(Res.drawable.app_logo),
+                            contentDescription = "DnD Quedamos",
+                            modifier = Modifier.height(80.dp),
+                            contentScale = ContentScale.Fit,
+                        )
+                        }
                     )
                 },
 

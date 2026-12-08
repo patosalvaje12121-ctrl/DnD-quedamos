@@ -2,8 +2,10 @@ package com.example.dnd_quedamos.core.ui.skins
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.DefaultTintBlendMode
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.example.dnd_quedamos.core.ui.componentes.SkinBoton
@@ -11,6 +13,7 @@ import com.example.dnd_quedamos.core.ui.componentes.SkinPanel
 import com.example.dnd_quedamos.core.ui.fondo.Borde
 import com.example.dnd_quedamos.core.ui.fondo.Corte
 import com.example.dnd_quedamos.core.ui.fondo.Fondo
+import com.example.dnd_quedamos.core.ui.fondo.Fondo.Companion.lightTint
 import com.example.dnd_quedamos.core.ui.fondo.conTinte
 import com.example.dnd_quedamos.core.ui.theme.DndColores
 import com.example.dnd_quedamos.resources.Res
@@ -87,8 +90,8 @@ object DndSkins {
     )
 
     val panel_alt = SkinPanel(
-        fondo = Fondo.Solido(DndColores.secondaryContainer, borde = Borde.Linea(DndColores.inversePrimary)),
-        colorContenido = DndColores.tertiary,
+        fondo = panelMarco.conTinte(lightTint(DndColores.secondaryFixedDim, 0.6f)),
+        colorContenido = DndColores.onSecondary,
         padding = PaddingValues(8.dp),
     )
 

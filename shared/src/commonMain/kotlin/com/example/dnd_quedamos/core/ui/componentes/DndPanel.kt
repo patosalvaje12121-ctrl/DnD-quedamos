@@ -25,6 +25,7 @@ import com.example.dnd_quedamos.core.ui.fondo.Fondo
 import com.example.dnd_quedamos.core.ui.fondo.fondo
 import com.example.dnd_quedamos.core.ui.fondo.paddingInterno
 import com.example.dnd_quedamos.core.ui.skins.DndSkins
+import com.example.dnd_quedamos.core.ui.theme.DndColores
 
 /**
  * Aspecto de un panel: qué fondo lleva, de qué color va lo de dentro (texto, iconos)
