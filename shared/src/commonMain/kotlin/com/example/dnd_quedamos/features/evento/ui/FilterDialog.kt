@@ -58,7 +58,7 @@ fun FilterDialog(
 
     Dialog(
         onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = true, animateTransition = true, dismissOnClickOutside = true)
+        properties = DialogProperties(usePlatformDefaultWidth = true, dismissOnClickOutside = true)
     ) {
         Box(
             modifier = Modifier
