@@ -67,6 +67,7 @@ import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Button
@@ -75,7 +76,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.dnd_quedamos.core.ui.componentes.DndPanel
@@ -174,12 +177,32 @@ fun HomeEventViewRoot(
             contentPadding = PaddingValues(16.dp),
             verticalItemSpacing = 12.dp
         ) {
-            // Botón para abrir los filtros
+            // Botón para abrir los filtros + checkbox solo mostrar eventos a los que estas inscrito
             item(span = StaggeredGridItemSpan.FullLine) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Row(
+                        modifier = Modifier.toggleable(
+                            value = uiState.soloApuntados,
+                            role = Role.Checkbox,
+                            onValueChange = {
+                                viewModel.cambiarSoloApuntados(it)
+                            }
+                        )
+                        .padding(horizontal = 12.dp)
+                        .heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = uiState.soloApuntados,
+                            onCheckedChange = null
+                        )
+
+                        Text(" Solo inscrito")
+                    }
                     Button(
                         onClick = { mostrarFiltro = true }
                     ) {
