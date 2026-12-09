@@ -91,7 +91,7 @@ class EventoViewModel(
         soloApuntados: Boolean
     ): List<DataEvento> {
 
-        var filtrados = todos.filter { e ->
+        var filtrados = todos.filter { e ->  !e.esPasado() &&
             (nombre.isBlank() || e.nombre.contains(nombre.trim(), ignoreCase = true)) &&
                     (tipo == null || e.tipoActividad == tipo) && e.plazasLibres >= minimoPlazas &&
                     (!soloApuntados || e.participantes.any { it == miId })
@@ -99,7 +99,6 @@ class EventoViewModel(
 
         if (fechaMasCercana) {
             filtrados = filtrados
-                .filter { !it.esPasado() }
                 .sortedBy { it.fecha }
         }
 

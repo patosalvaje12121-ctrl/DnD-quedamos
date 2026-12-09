@@ -68,6 +68,7 @@ import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Button
@@ -193,7 +194,8 @@ fun HomeEventViewRoot(
                                 viewModel.cambiarSoloApuntados(it)
                             }
                         )
-                        .padding(horizontal = 12.dp),
+                        .padding(horizontal = 12.dp)
+                        .heightIn(min = 48.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(
