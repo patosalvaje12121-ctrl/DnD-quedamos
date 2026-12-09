@@ -297,7 +297,7 @@ private fun EventoCard(
                 ) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalPlatformContext.current)
-                            .data("https://picsum.photos/id/${evento.id_image}/1800/1200")
+                            .data(evento.imagenLink)
                             .crossfade(true)
                             .build(),
                         contentDescription = "Imagen de Evento",
