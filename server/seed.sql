@@ -14,14 +14,14 @@ INSERT INTO usuarios (id, nombre, imagen_id, biografia, password_hash, es_admin)
   (3, 'Luis',  3, 'Jugador de Curse of Strahd.', 'ec7908dc8241f0e4340266990dfe6001b1757084d891c6758bfaac826750009a', 0),
   (4, 'Sara',  6, '', '926b4b8a00cfab44b758450fa6bf188d4bf8541c2fd6b3d9b93d152d43a99f64', 0);
 
-INSERT INTO eventos (id, nombre, descripcion, fecha, id_image, direccion, latitud, longitud, tipo_actividad, organizador_id, max_participantes) VALUES
-  (1, 'Partida en la biblioteca', 'Sesión 0 de la nueva campaña. Traed fichas de personaje.', date('now', '+17 days') || 'T17:00:00Z', 1, 'Biblioteca María Zambrano, Ciudad Universitaria', 40.4508, -3.7277, 'ROL', 3, 6),
-  (2, 'One-shot de terror', 'Aventura corta nivel 3. Plazas limitadas a 3 jugadores.', date('now', '+15 days') || 'T18:00:00Z', 2, 'Parque del Oeste, Madrid', 40.4296, -3.7244, 'ROL', 2, 3),
-  (3, 'Taller de pintura de minis', 'Trae tus miniaturas, ponemos pinturas y pinceles.', date('now', '+21 days') || 'T16:00:00Z', 3, 'Calle de Embajadores 35, Lavapiés', 40.4087, -3.7012, 'WARGAME', 4, 10),
-  (4, 'Campaña Curse of Strahd', 'Sesión 12. Seguimos en el castillo.', date('now', '-19 days') || 'T17:00:00Z', 4, 'Parque del Retiro, Madrid', 40.4153, -3.6844, 'ROL', 3, 5),
-  (5, 'Noche de juegos de mesa', NULL, date('now', '+60 days') || 'T19:00:00Z', 5, NULL, 40.4260, -3.7040, 'JUEGOS_DE_MESA', 1, 8),
-  (6, 'Torneo de Magic', 'Formato draft. Inscripción en la tienda.', date('now', '+14 days') || 'T10:00:00Z', 6, 'Calle de Fuencarral 80, Malasaña', 40.4255, -3.7018, 'TORNEO', 2, 32),
-  (7, 'Convención de rol de Madrid', 'Mesas abiertas, charlas y tiendas durante todo el día.', date('now', '+29 days') || 'T09:00:00Z', 7, 'IFEMA, Madrid', 40.4637, -3.6164, 'CONVENCION', 4, 500);
+INSERT INTO eventos (id, nombre, descripcion, fecha, imagen_link, direccion, latitud, longitud, tipo_actividad, organizador_id, max_participantes) VALUES
+  (1, 'Partida en la biblioteca', 'Sesión 0 de la nueva campaña. Traed fichas de personaje.', date('now', '+17 days') || 'T17:00:00Z', 'https://picsum.photos/id/1/1800/1200', 'Biblioteca María Zambrano, Ciudad Universitaria', 40.4508, -3.7277, 'ROL', 3, 6),
+  (2, 'One-shot de terror', 'Aventura corta nivel 3. Plazas limitadas a 3 jugadores.', date('now', '+15 days') || 'T18:00:00Z', 'https://picsum.photos/id/2/1800/1200', 'Parque del Oeste, Madrid', 40.4296, -3.7244, 'ROL', 2, 3),
+  (3, 'Taller de pintura de minis', 'Trae tus miniaturas, ponemos pinturas y pinceles.', date('now', '+21 days') || 'T16:00:00Z', 'https://picsum.photos/id/3/1800/1200', 'Calle de Embajadores 35, Lavapiés', 40.4087, -3.7012, 'WARGAME', 4, 10),
+  (4, 'Campaña Curse of Strahd', 'Sesión 12. Seguimos en el castillo.', date('now', '-19 days') || 'T17:00:00Z', 'https://picsum.photos/id/4/1800/1200', 'Parque del Retiro, Madrid', 40.4153, -3.6844, 'ROL', 3, 5),
+  (5, 'Noche de juegos de mesa', NULL, date('now', '+60 days') || 'T19:00:00Z', 'https://picsum.photos/id/5/1800/1200', NULL, 40.4260, -3.7040, 'JUEGOS_DE_MESA', 1, 8),
+  (6, 'Torneo de Magic', 'Formato draft. Inscripción en la tienda.', date('now', '+14 days') || 'T10:00:00Z', 'https://picsum.photos/id/6/1800/1200', 'Calle de Fuencarral 80, Malasaña', 40.4255, -3.7018, 'TORNEO', 2, 32),
+  (7, 'Convención de rol de Madrid', 'Mesas abiertas, charlas y tiendas durante todo el día.', date('now', '+29 days') || 'T09:00:00Z', 'https://picsum.photos/id/7/1800/1200', 'IFEMA, Madrid', 40.4637, -3.6164, 'CONVENCION', 4, 500);
 
 INSERT INTO participantes (evento_id, usuario_id) VALUES
   (1, 1), (1, 2), (1, 3), (1, 4),
