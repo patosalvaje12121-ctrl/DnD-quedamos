@@ -32,6 +32,7 @@ data class CamposEvento(
     val latitud: String,
     val longitud: String,
     val plazas: String,
+    val imagenLink: String = "",
 )
 
 /**
@@ -92,6 +93,7 @@ class FormularioEventoViewModel(
                         nombre = campos.nombre,
                         descripcion = campos.descripcion,
                         fecha = fecha!!,
+                        imagenLink = campos.imagenLink,
                         ubicacion = ubicacion,
                         tipoActividad = campos.tipo,
                         organizadorId = 0,
@@ -105,6 +107,7 @@ class FormularioEventoViewModel(
                         nombre = campos.nombre,
                         descripcion = campos.descripcion,
                         fecha = fecha!!,
+                        imagenLink = campos.imagenLink,
                         ubicacion = ubicacion,
                         tipoActividad = campos.tipo,
                         maxParticipantes = plazas!!,
