@@ -12,7 +12,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -30,6 +31,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -37,7 +40,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -97,8 +103,21 @@ fun ChatView(
     val otroUsuarioId = chat?.participantes?.firstOrNull { it != uiState.currentUserId }
 
 
-    Box(modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().imePadding()) {
+    // imePadding() mide el teclado desde el borde de la pantalla, pero debajo del chat está la barra
+    // de navegación: solo se deja hueco para la parte del teclado que tapa de verdad el chat.
+    val density = LocalDensity.current
+    val altoVentana = LocalWindowInfo.current.containerSize.height
+    var espacioDebajo by remember { mutableFloatStateOf(0f) }
+    val tecladoTapa = with(density) {
+        (WindowInsets.ime.getBottom(this) - espacioDebajo).coerceAtLeast(0f).toDp()
+    }
+
+    Box(
+        modifier
+            .fillMaxSize()
+            .onGloballyPositioned { espacioDebajo = altoVentana - it.boundsInWindow().bottom }
+    ) {
+        Column(Modifier.fillMaxSize().padding(bottom = tecladoTapa)) {
             // Cabecera
             Row(
                 Modifier.fillMaxWidth(),

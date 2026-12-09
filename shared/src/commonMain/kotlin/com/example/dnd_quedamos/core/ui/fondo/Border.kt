@@ -109,8 +109,10 @@ private fun DrawScope.trazo(
     cap: StrokeCap = StrokeCap.Butt,
     efecto: PathEffect? = null,
 ) {
-    inset(desplazamiento + grosor / 2f) {
-        if (size.minDimension <= 0f) return@inset
+    val margen = desplazamiento + grosor / 2f
+    // inset() lanza excepción si el tamaño resultante es negativo (p. ej. chat en horizontal con teclado)
+    if (size.minDimension <= margen * 2f) return
+    inset(margen) {
         drawOutline(
             outline = forma.createOutline(size, layoutDirection, this),
             color = color,
