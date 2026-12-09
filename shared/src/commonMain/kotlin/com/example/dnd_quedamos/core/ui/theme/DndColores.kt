@@ -41,7 +41,7 @@ val DndColores: ColorScheme =
         inverseSurface = Color(0xFFF1E4B8),
         inverseOnSurface = Color(0xFF2E0E1D),
 
-        error = Color(0xFFFFB4AB),
+        error = Color(0xFFEA6857),
         onError = Color(0xFF690005),
         errorContainer = Color(0xFF93000A),
         onErrorContainer = Color(0xFFFFDAD6),

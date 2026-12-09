@@ -1,10 +1,12 @@
 package com.example.dnd_quedamos.core.ui.fondo
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -129,7 +131,7 @@ class NineSlicePainter(
     ) {
         // Baldosa degenerada (arte diminuto o escala ~0): mejor un trozo estirado que miles de dibujos.
         if (tileW < 1f || tileH < 1f) {
-            dibujarTrozo(srcX, srcY, srcW, srcH, dstX, dstY, dstW, dstH)
+            dibujarTrozo(srcX, srcY, srcW, srcH, dstX, dstY, dstW, dstH, false)
             return
         }
 
@@ -154,7 +156,10 @@ class NineSlicePainter(
                 val sw = if (x1 - x0 >= tileW.roundToInt()) srcW
                 else max(1, (srcW * w / tileW).roundToInt())
 
-                dibujarTrozo(srcX, srcY, sw, sh, dstX + x0, dstY + y0, w, h)
+                val flipX = c % 2 == 1
+                val sx = if (flipX) srcX + srcW - sw else srcX
+
+                dibujarTrozo(sx, srcY, sw, sh, dstX + x0, dstY + y0, w, h, flipX)
             }
         }
     }
@@ -162,15 +167,26 @@ class NineSlicePainter(
     private fun DrawScope.dibujarTrozo(
         srcX: Int, srcY: Int, srcW: Int, srcH: Int,
         dstX: Int, dstY: Int, dstW: Int, dstH: Int,
+        flipX: Boolean
     ) {
-        drawImage(
-            image = imagen,
-            srcOffset = IntOffset(srcX, srcY),
-            srcSize = IntSize(srcW, srcH),
-            dstOffset = IntOffset(dstX, dstY),
-            dstSize = IntSize(dstW, dstH),
-            colorFilter = colorFilter,
-            filterQuality = filterQuality,
-        )
+
+        scale(
+            scaleX = if (flipX) -1f else 1f,
+            scaleY = 1f,
+            pivot = Offset(dstX + dstW / 2f, dstY + dstH / 2f),
+        ) {
+
+            drawImage(
+                image = imagen,
+                srcOffset = IntOffset(srcX, srcY),
+                srcSize = IntSize(srcW, srcH),
+                dstOffset = IntOffset(dstX, dstY),
+                dstSize = IntSize(dstW, dstH),
+                colorFilter = colorFilter,
+                filterQuality = filterQuality,
+            )
+
+        }
+
     }
 }

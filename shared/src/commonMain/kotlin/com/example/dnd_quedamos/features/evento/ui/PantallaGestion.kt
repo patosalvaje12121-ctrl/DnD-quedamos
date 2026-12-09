@@ -1,7 +1,6 @@
 package com.example.dnd_quedamos.features.evento.ui
 
 import androidx.compose.foundation.border
-import kotlin.time.ExperimentalTime
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -226,7 +225,7 @@ private fun EventCard(
     onBorrar: () -> Unit,
 ) {
     DndPanel(
-        skin = DndSkins.filaChat,
+        skin = DndSkins.filaPanel,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onAbrir), // tap anywhere on the card to open the view
@@ -238,6 +237,7 @@ private fun EventCard(
                 Text("Borrar")
             }
         },
+        trailingSize = 90.dp
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(evento.nombre, fontWeight = FontWeight.Bold)

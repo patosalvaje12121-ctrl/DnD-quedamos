@@ -40,7 +40,6 @@ sealed interface Fondo {
     }
 
 
-
         /** Imagen entera escalada al tamaño del contenedor. */
     data class Imagen(
         val res: DrawableResource,
@@ -62,6 +61,12 @@ sealed interface Fondo {
     ) : Fondo
 
     companion object {
+        fun lightTint(color: Color, intensidad: Float): ColorFilter =
+            ColorFilter.tint(
+                color = color.copy(alpha = color.alpha * intensidad.coerceIn(0f, 1f)),
+                blendMode = BlendMode.ColorBurn,
+            )
+
         /** Oscurece la imagen sin tocar sus transparencias. Sirve para el estado "pulsado". */
         val OSCURECER: ColorFilter = ColorFilter.tint(Color.Black.copy(alpha = 0.25f), BlendMode.SrcAtop)
     }

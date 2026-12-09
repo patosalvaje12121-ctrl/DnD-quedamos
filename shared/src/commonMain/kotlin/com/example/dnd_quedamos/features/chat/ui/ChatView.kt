@@ -8,20 +8,18 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,19 +40,20 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.dnd_quedamos.core.ui.componentes.DndBoton
-import com.example.dnd_quedamos.core.ui.skins.DndSkins
-import com.example.dnd_quedamos.core.ui.theme.DndColores
 import com.example.dnd_quedamos.features.chat.domain.model.TipoChat
 import com.example.dnd_quedamos.features.chat.presentation.ChatViewModel
 import com.example.dnd_quedamos.features.chat.presentation.EstadoEnvio
 import com.example.dnd_quedamos.features.chat.presentation.MensajeUi
+import com.example.dnd_quedamos.features.usuario.presentation.ViewUserViewModel
+import com.example.dnd_quedamos.features.usuario.ui.AvatarUsuario
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun ChatView(
@@ -95,6 +94,9 @@ fun ChatView(
     }
     val chat = uiState.chat
 
+    val otroUsuarioId = chat?.participantes?.firstOrNull { it != uiState.currentUserId }
+
+
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().imePadding()) {
             // Cabecera
@@ -113,20 +115,20 @@ fun ChatView(
                             when {
                                 chat == null -> Unit
                                 chat.tipo == TipoChat.EVENTO -> chat.eventoId?.let(onInspectEvento)
-                                else -> chat.participantes?.let { it -> onInspectUsuario(it.first { dat -> dat != uiState.currentUserId }) }  // use your DataChat's real field
+                                else -> chat.participantes?.let { it -> onInspectUsuario(it.first { dat -> dat != uiState.currentUserId }) }
                             }
                         },
                         modifier = Modifier.fillMaxWidth().align(Alignment.Start),
                     ) {
-                        Row (horizontalArrangement = Arrangement.Start, modifier = Modifier.padding(6.dp)) {
-                            Text(if (chat?.tipo == TipoChat.EVENTO) "🎲" else "👤", fontSize = 20.sp)
-                            Text(
-                                chat?.nombre ?: "…",
-                                Modifier.padding(start = 8.dp),
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        Row (horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(6.dp)) {
+
+                            when {
+                                chat?.tipo == TipoChat.EVENTO -> Text("🎲${chat?.nombre}", fontSize = 20.sp)
+                                otroUsuarioId == null -> Text($"👤${chat?.nombre}}", fontSize = 20.sp)
+                                else -> AvatarUsuarioCargado(otroUsuarioId, 45.dp) {
+                                    Text(chat.nombre, fontSize = 20.sp, modifier = Modifier.padding(6.dp, 0.dp))
+                                }   // only reached with a real id
+                            }
                         }
                     }
                 }
@@ -149,7 +151,7 @@ fun ChatView(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         items(mensajes, key = { it.mensaje.id }) { m ->
-                            ThinkingBubble(
+                            MessageBubble(
                                 m = m,
                                 imOwner = m.mensaje.autorId == uiState.currentUserId,
                                 mostrarAutor = uiState.chat?.tipo == TipoChat.EVENTO,
@@ -187,9 +189,25 @@ fun ChatView(
     }
 }
 
+@Composable
+private fun AvatarUsuarioCargado(userId: Int, size: Dp, content: @Composable RowScope.() -> Unit,) {   // non-null Int: can't be called with null
+    val vm: ViewUserViewModel = koinViewModel(key = "chat_user_$userId") { parametersOf(userId) }
+    val perfil by vm.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(vm) { vm.inicializar() }
+
+    val imageID = perfil.dataUsuario?.imageID
+    if (imageID != null) {
+        Row (verticalAlignment = Alignment.CenterVertically)
+        {
+            AvatarUsuario(imageID, size = size)
+            content()
+        }
+    }
+    else Box(Modifier.size(size), contentAlignment = Alignment.Center) { Text("👤", fontSize = 20.sp) }
+}
 
 @Composable
-private fun ThinkingBubble(
+private fun MessageBubble(
     m: MensajeUi,
     imOwner: Boolean,
     mostrarAutor: Boolean,
@@ -215,7 +233,14 @@ private fun ThinkingBubble(
                 .then(if (m.estado == EstadoEnvio.ERROR) Modifier.clickable(onClick = onReintentar) else Modifier),
         ) {
             if (!imOwner && mostrarAutor) {
-                Text(m.mensaje.autorNombre, fontSize = 12.sp, color = colores.primary, fontWeight = FontWeight.Bold)
+                Row {
+                    AvatarUsuarioCargado(
+                        userId = m.mensaje.autorId,
+                        size = 20.dp
+                    ) {
+                        Text(m.mensaje.autorNombre, fontSize = 12.sp, color = colores.primary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(6.dp, 0.dp))
+                    }
+                }
             }
             val burbuja = Modifier
                 .background(fondo, RoundedCornerShape(8.dp))

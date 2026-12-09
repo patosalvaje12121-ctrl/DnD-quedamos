@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridS
 import androidx.compose.foundation.shape.RoundedCornerShape
 //import androidx.compose.foundation.onClick
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.FlingBehavior
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -72,7 +74,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.example.dnd_quedamos.core.ui.componentes.DndPanel
+import com.example.dnd_quedamos.core.ui.theme.DndColores
 import com.example.dnd_quedamos.features.evento.domain.model.TipoActividad
 
 private const val BASE_CARD_WIDTH_DP = 220f
@@ -82,6 +90,10 @@ private const val BASE_PADDING_H     = 10f
 private const val BASE_PADDING_V     = 14f
 private const val BASE_GAP           = 8f
 
+private const val LINEAS_TITULO = 2
+private const val LINEAS_DESCRIPCION = 4
+
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun HomeEventViewRoot(
     modifier: Modifier = Modifier,
@@ -95,110 +107,11 @@ fun HomeEventViewRoot(
     var mostrarFiltro by remember { mutableStateOf(false) }
 
     if (mostrarFiltro) {
-        var nombre by remember { mutableStateOf(uiState.nombreFiltro) }
-        var tipo by remember { mutableStateOf(uiState.tipoFiltro) }
-        var plazas by remember { mutableStateOf(uiState.minimoPlazas.toString()) }
-        var fechaMasCercana by remember { mutableStateOf(uiState.fechaMasCercana) }
-
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            TextButton(onClick = { mostrarFiltro = false }) { Text("← Volver") }
-            Text(
-                text = "Filtrar eventos",
-                style = MaterialTheme.typography.headlineSmall
-            )
-
-            // Buscador por nombre
-            OutlinedTextField(
-                value = nombre,
-                onValueChange = { nombre = it },
-                label = { Text("Buscar por nombre") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
-            )
-
-            // Filtro por tipo de actividad
-            Text("Tipo de actividad")
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item {
-                    FilterChip(
-                        selected = tipo == null,
-                        onClick = { tipo = null },
-                        label = { Text("Todos") }
-                    )
-                }
-
-                items(TipoActividad.entries) { actividad ->
-                    FilterChip(
-                        selected = tipo == actividad,
-                        onClick = { tipo = actividad },
-                        label = {
-                            Text(actividad.name.replace("_", " "))
-                        }
-                    )
-                }
-            }
-
-            // Filtro por plazas libres
-            OutlinedTextField(
-                value = plazas,
-                onValueChange = { valor ->
-                    if (valor.isEmpty() ||
-                        (valor.toIntOrNull()?.let { it >= 0 } == true)
-                    ) {
-                        plazas = valor
-                    }
-                },
-                label = { Text("Mínimo de plazas libres") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
-            )
-
-            // Ordenar por fecha
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Checkbox(
-                    checked = fechaMasCercana,
-                    onCheckedChange = { fechaMasCercana = it }
-                )
-
-                Text("Ordenar por fecha más cercana")
-            }
-
-            // Aplicar filtros
-            Button(
-                onClick = {
-                    viewModel.filtrar(
-                        nombre,
-                        tipo,
-                        plazas.toIntOrNull() ?: 0,
-                        fechaMasCercana
-                    )
-                    mostrarFiltro = false
-                }
-            ) {
-                Text("Aplicar filtros")
-            }
-
-            // Quitar filtros
-            TextButton(
-                onClick = {
-                    viewModel.quitarFiltro()
-                    mostrarFiltro = false
-                }
-            ) {
-                Text("Quitar filtros")
-            }
-        }
-        return
+        FilterDialog(
+            uiState,
+            viewModel,
+            { mostrarFiltro = false }
+        )
     }
 
     val bgImage = imageResource(DndSkins.fondoMosaico)
@@ -210,7 +123,7 @@ fun HomeEventViewRoot(
             .drawBehind
             {
                 drawRect(
-                    color = Color(0x6b1119),
+                    color = Color(DndColores.surface.value),
                     topLeft = Offset.Zero,
                     size = Size(size.width, size.height),
                 )
@@ -291,8 +204,7 @@ fun HomeEventViewRoot(
         }
     }
 }
-private const val LINEAS_TITULO = 2
-private const val LINEAS_DESCRIPCION = 4
+
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

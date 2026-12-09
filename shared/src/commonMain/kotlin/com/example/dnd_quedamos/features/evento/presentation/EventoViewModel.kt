@@ -50,7 +50,7 @@ class EventoViewModel(
         viewModelScope.launch {
             managerEventoUseCase.MostrarEvento()
                 .onSuccess {
-                    ret ->
+                        ret ->
                     todos = ret
                     _uiState.update {
                         it.copy(

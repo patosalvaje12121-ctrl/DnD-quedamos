@@ -2,6 +2,7 @@ package com.example.dnd_quedamos.core.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import com.example.dnd_quedamos.resources.Indulta_SemiSerif_Bold
 import com.example.dnd_quedamos.resources.Indulta_SemiSerif_Bold_Italic
@@ -42,3 +43,21 @@ fun dndTipografia(): Typography {
         labelSmall = base.labelSmall.copy(fontFamily = indultaItalic),
     )
 }
+
+fun Typography.conColor(c: Color): Typography = copy(
+    displayLarge = displayLarge.copy(color = c),
+    displayMedium = displayMedium.copy(color = c),
+    displaySmall = displaySmall.copy(color = c),
+    headlineLarge = headlineLarge.copy(color = c),
+    headlineMedium = headlineMedium.copy(color = c),
+    headlineSmall = headlineSmall.copy(color = c),
+    titleLarge = titleLarge.copy(color = c),
+    titleMedium = titleMedium.copy(color = c),
+    titleSmall = titleSmall.copy(color = c),
+    bodyLarge = bodyLarge.copy(color = c),
+    bodyMedium = bodyMedium.copy(color = c),
+    bodySmall = bodySmall.copy(color = c),
+    labelLarge = labelLarge.copy(color = c),
+    labelMedium = labelMedium.copy(color = c),
+    labelSmall = labelSmall.copy(color = c),
+)

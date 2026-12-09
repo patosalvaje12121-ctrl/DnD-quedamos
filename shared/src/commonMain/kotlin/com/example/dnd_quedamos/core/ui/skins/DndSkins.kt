@@ -2,8 +2,10 @@ package com.example.dnd_quedamos.core.ui.skins
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.DefaultTintBlendMode
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.example.dnd_quedamos.core.ui.componentes.SkinBoton
@@ -11,6 +13,7 @@ import com.example.dnd_quedamos.core.ui.componentes.SkinPanel
 import com.example.dnd_quedamos.core.ui.fondo.Borde
 import com.example.dnd_quedamos.core.ui.fondo.Corte
 import com.example.dnd_quedamos.core.ui.fondo.Fondo
+import com.example.dnd_quedamos.core.ui.fondo.Fondo.Companion.lightTint
 import com.example.dnd_quedamos.core.ui.fondo.conTinte
 import com.example.dnd_quedamos.core.ui.theme.DndColores
 import com.example.dnd_quedamos.resources.Res
@@ -22,7 +25,8 @@ import com.example.dnd_quedamos.resources.icono_nav_mensajes
 import com.example.dnd_quedamos.resources.icono_nav_perfil
 import com.example.dnd_quedamos.resources.menu_close
 import com.example.dnd_quedamos.resources.menu_open
-import com.example.dnd_quedamos.resources.panel_fila_chat
+import com.example.dnd_quedamos.resources.panel_fila
+import com.example.dnd_quedamos.resources.panel_fila_inside
 import com.example.dnd_quedamos.resources.panel_mapa
 import com.example.dnd_quedamos.resources.panel_marco
 import org.jetbrains.compose.resources.DrawableResource
@@ -48,30 +52,31 @@ object DndSkins {
 
     /** Marco de pergamino con borde marrón; para tarjetas y diálogos. Borde de ~11 dp. */
     val panelMarco = Fondo.NineSlice(
-        Res.drawable.panel_marco,
+        Textures.marco,
         Corte.px(izq = 90, arriba = 115, der = 90, abajo = 115, ancho = 2048, alto = 2048),
         anchoDiseno = 250.dp,
     )
 
-    /** Fila de la lista de chats; la caja oscura de la derecha (hora) no se deforma. */
+    // Se adaptan al contenedor
     val panelFilaChat = Fondo.NineSlice(
-        Res.drawable.panel_fila_chat,
-        Corte.px(izq = 50, arriba = 50, der = 400, abajo = 60, ancho = 2048, alto = 233),
+        res = Textures.panelOuter,
+        corte = Corte.px(izq = 60, arriba = 90, der = 60, abajo = 100, ancho = 2048, alto = 412),
         anchoDiseno = 512.dp,
     )
-    // ---------- Imágenes enteras ----------
 
-    /** Mapa de fondo de la tarjeta de evento (se recorta, no se estira). */
+    val panelINFilaChat = Fondo.NineSlice(
+        res = Textures.panelInner,
+        corte = Corte.px(izq = 40, arriba = 30, der = 40, abajo = 60, ancho = 300, alto = 450),
+        anchoDiseno = 300.dp,
+    )
+
+    // Son estáticos
     val panelMapa = Fondo.Imagen(Res.drawable.panel_mapa, ContentScale.Crop)
 
-    // ---------- Fondos de pantalla ----------
-
-    /** Textura que se repite en vertical en el feed de eventos. */
+    // Se repite en vertical
     val fondoMosaico: DrawableResource = Res.drawable.fondo_mosaico
 
-    // ---------- Skins de paneles (para DndPanel) ----------
-
-    /** Panel por defecto: pergamino con marco, texto color vino. */
+    // Presets
     val panel = SkinPanel(
         fondo = panelMarco,
         colorContenido = DndColores.onPrimary,
@@ -85,22 +90,23 @@ object DndSkins {
     )
 
     val panel_alt = SkinPanel(
-        fondo = Fondo.Solido(DndColores.secondaryContainer, borde = Borde.Linea(DndColores.inversePrimary)),
-        colorContenido = DndColores.tertiary,
+        fondo = panelMarco.conTinte(lightTint(DndColores.secondaryFixedDim, 0.6f)),
+        colorContenido = DndColores.onSecondary,
         padding = PaddingValues(8.dp),
     )
 
-    /** Fila de la lista de chats. */
-    val filaChat = SkinPanel(
+    val filaPanel = SkinPanel(
         fondo = panelFilaChat,
         colorContenido = DndColores.onPrimary,
     )
 
-    // ---------- Skins de botones (para DndBoton) ----------
-    // Aún no hay PNG de botones: cuando los haya, se cambia el Fondo aquí y ninguna pantalla se toca.
+    val filaInPanel = SkinPanel(
+        fondo = panelINFilaChat,
+        colorContenido = DndColores.onSecondary,
+    )
 
     object Botones {
-        private val forma = RoundedCornerShape(8.dp)
+        private val forma = RoundedCornerShape(3.dp)
 
         /** Acción principal de la pantalla (Guardar, Apuntarme, Iniciar sesión…). */
         val principal = SkinBoton(
@@ -126,6 +132,12 @@ object DndSkins {
             colorContenido = DndColores.inverseSurface,
         )
 
+        val terciario = SkinBoton(
+            normal = Fondo.Solido(DndColores.primaryFixed, borde = Borde.Linea(DndColores.primaryFixedDim)),
+            pulsado = Fondo.Solido(DndColores.primaryFixedDim, borde = Borde.Linea(DndColores.surfaceTint)),
+            colorContenido = DndColores.onSecondary
+        )
+
 
         /** Acción discreta (Cancelar, Volver, Editar en una lista…): solo texto. */
         val texto = SkinBoton(
@@ -149,5 +161,8 @@ object DndSkins {
     object Textures {
         val navbarOpen: DrawableResource = Res.drawable.menu_open;
         val navbarClose: DrawableResource = Res.drawable.menu_close;
+        val marco: DrawableResource = Res.drawable.panel_marco;
+        val panelOuter: DrawableResource = Res.drawable.panel_fila;
+        val panelInner: DrawableResource = Res.drawable.panel_fila_inside;
     }
 }
