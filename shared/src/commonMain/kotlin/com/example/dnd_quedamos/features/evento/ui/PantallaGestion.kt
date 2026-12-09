@@ -42,6 +42,7 @@ import com.example.dnd_quedamos.core.ui.componentes.DndBoton
 import com.example.dnd_quedamos.core.ui.componentes.DndPanel
 import com.example.dnd_quedamos.core.ui.skins.DndSkins
 import com.example.dnd_quedamos.core.ui.theme.DndColores
+import com.example.dnd_quedamos.features.NFC.ui.VistaNFC
 import com.example.dnd_quedamos.features.evento.domain.model.DataEvento
 import com.example.dnd_quedamos.features.evento.presentation.GestionViewModel
 import kotlinx.coroutines.launch
@@ -51,6 +52,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun PantallaGestion(
     onAbrirChat: (Int) -> Unit,
+    onAbrirNfc: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: GestionViewModel = koinViewModel(),
 ) {
@@ -137,6 +139,7 @@ fun PantallaGestion(
                                 onBack = { cerrarDetalle() },
                                 onAbrirChat = { onAbrirChat(id) },
                                 onEditar = { abrirFormulario(id) },
+                                abrirVistaNfc = {onAbrirNfc(id)},
                                 showBack = !isList
                             )
                         }

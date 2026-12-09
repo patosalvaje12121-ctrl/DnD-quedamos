@@ -17,6 +17,7 @@ import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.request.crossfade
 import com.example.dnd_quedamos.core.ui.theme.DndTheme
+import com.example.dnd_quedamos.features.NFC.ui.VistaNFC
 import com.example.dnd_quedamos.features.chat.domain.model.TipoChat
 import com.example.dnd_quedamos.features.chat.domain.model.asInt
 import com.example.dnd_quedamos.features.chat.ui.ChatDirectoResolver
@@ -111,7 +112,17 @@ fun App(
                                     )
                                 )
                             },
+                            abrirVistaNfc = { idEvento ->
+                                navController.navigate(Route.MainNFC(idEvento))
+                            },
                             onEditar = { navController.navigate(Route.EditEvent(ruta.eventID)) },
+                        )
+                    }
+
+                    composable<Route.MainNFC> { backStackEntry ->
+                        val ruta = backStackEntry.toRoute<Route.MainNFC>()
+                        VistaNFC(
+                            idEvento = ruta.eventoId
                         )
                     }
 
@@ -124,6 +135,9 @@ fun App(
                                         i
                                     )
                                 )
+                            },
+                            onAbrirNfc = { i ->
+                                navController.navigate(Route.MainNFC(i))
                             }
                         )
                     }

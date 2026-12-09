@@ -31,6 +31,7 @@ import com.example.dnd_quedamos.core.ui.componentes.DndPanel
 import com.example.dnd_quedamos.core.ui.componentes.Separator
 import com.example.dnd_quedamos.core.ui.componentes.SeparatorOr
 import com.example.dnd_quedamos.core.ui.skins.DndSkins
+import com.example.dnd_quedamos.features.NFC.ui.VistaNFC
 import com.example.dnd_quedamos.features.evento.presentation.DetalleEventoViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -42,6 +43,7 @@ fun PantallaViewEvent(
     eventoId: Int,
     onBack: () -> Unit,
     onAbrirChat: () -> Unit,
+    abrirVistaNfc: (Int) -> Unit,
     onEditar: () -> Unit,
     showBack: Boolean = true,
     viewModel: DetalleEventoViewModel = koinViewModel { parametersOf(eventoId) },
@@ -185,6 +187,14 @@ fun PantallaViewEvent(
                     modifier = Modifier.fillMaxWidth(0.995f).align(Alignment.CenterHorizontally),
                     skin = DndSkins.Botones.terciario,
                 )
+
+                AccionBoton(
+                    texto = "NFC",
+                    onClick = { abrirVistaNfc(eventoId) },
+                    modifier = Modifier.fillMaxWidth(0.995f).align(Alignment.CenterHorizontally),
+                    skin = DndSkins.Botones.terciario,
+                )
+
 
                 // ── Manage actions ───────────────────────────────────
                 if (uiState.puedeGestionar) {
