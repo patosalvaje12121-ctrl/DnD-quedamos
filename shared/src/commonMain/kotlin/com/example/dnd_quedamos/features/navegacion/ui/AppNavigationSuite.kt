@@ -1,4 +1,4 @@
-package com.example.dnd_quedamos
+package com.example.dnd_quedamos.features.navegacion.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -28,36 +28,11 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.dnd_quedamos.core.ui.skins.DndSkins
+import com.example.dnd_quedamos.features.navegacion.domain.model.destinosDesktop
+import com.example.dnd_quedamos.features.navegacion.domain.model.destinosPhone
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import kotlin.reflect.KClass
 import kotlin.time.Duration.Companion.milliseconds
-
-/** Cada pestaña: icono, descripción (solo accesibilidad), ruta destino y tipo de ruta para saber si está activa. */
-private data class DestinoNav(
-    val icono: DrawableResource,
-    val descripcion: String,
-    val ruta: Any,
-    val tipoRuta: KClass<*>,
-    val esInicio: Boolean = false,
-)
-
-private val destinosPhone = listOf(
-    DestinoNav(DndSkins.Iconos.navCrearEvento, "Administrar eventos", Route.GestionEvento, Route.GestionEvento::class),
-    DestinoNav(DndSkins.Iconos.navMensajes, "Chats", Route.ChatRoot, Route.ChatRoot::class),
-    DestinoNav(DndSkins.Iconos.navInicio, "Inicio", Route.Home, Route.Home::class, esInicio = true),
-    DestinoNav(DndSkins.Iconos.navMapa, "Mapa", Route.MainMap, Route.MainMap::class),
-    DestinoNav(DndSkins.Iconos.navPerfil, "Perfil", Route.UserProfile(-1), Route.UserProfile::class),
-)
-
-private val destinosDesktop = listOf(
-    destinosPhone[2],
-    destinosPhone[1],
-    destinosPhone[3],
-    destinosPhone[0],
-    destinosPhone[4],
-)
 
 @Composable
 fun AppNavigationSuite(
@@ -154,17 +129,4 @@ fun AppNavigationSuite(
         ),
         content = content,
     )
-}
-
-private fun NavController.irA(destino: DestinoNav, save: Boolean = false) {
-    navigate(destino.ruta) {
-        if (destino.esInicio) {
-            popUpTo(Route.Home) { inclusive = true }
-            launchSingleTop = true
-        } else {
-            popUpTo(Route.Home) { saveState = save }
-            launchSingleTop = true
-            restoreState = save
-        }
-    }
 }
