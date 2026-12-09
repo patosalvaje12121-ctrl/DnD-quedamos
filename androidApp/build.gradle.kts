@@ -29,6 +29,7 @@ dependencies {
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
+    implementation("androidx.wear.compose:compose-foundation:1.7.2")
 }
 
 android {

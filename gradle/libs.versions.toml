@@ -25,6 +25,7 @@ composeMaterialCore = "1.7.2"
 window = "1.5.1"
 
 [libraries]
+androidx-compose-foundation = { module = "androidx.wear.compose:compose-foundation" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 junit = { module = "junit:junit", version.ref = "junit" }
@@ -65,7 +66,6 @@ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.
 
 # WorkManager (notificaciones locales programadas, solo Android)
 worker-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
-androidx-compose-material-core = { group = "androidx.wear.compose", name = "compose-material-core", version.ref = "composeMaterialCore" }
 androidx-window = { group = "androidx.window", name = "window", version.ref = "window" }
 
 [plugins]

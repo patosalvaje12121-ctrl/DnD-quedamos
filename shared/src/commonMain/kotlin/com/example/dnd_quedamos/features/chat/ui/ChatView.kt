@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -45,6 +47,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -120,37 +123,37 @@ fun ChatView(
         Column(Modifier.fillMaxSize().padding(bottom = tecladoTapa)) {
             // Cabecera
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth().sizeIn(maxHeight = 55.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if(showBack)
                 {
-                    DndBoton(onClick = onBack)
+                    DndBoton(onClick = onBack, modifier = Modifier.fillMaxHeight())
                         { Text("←", fontSize = 20.sp) }
                 }
-                Column ( Modifier.padding(0.dp, 6.dp)) {
-                    DndBoton(
-                        onClick = {
-                            when {
-                                chat == null -> Unit
-                                chat.tipo == TipoChat.EVENTO -> chat.eventoId?.let(onInspectEvento)
-                                else -> chat.participantes?.let { it -> onInspectUsuario(it.first { dat -> dat != uiState.currentUserId }) }
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().align(Alignment.Start),
-                    ) {
-                        Row (horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(6.dp)) {
 
-                            when {
-                                chat?.tipo == TipoChat.EVENTO -> Text("🎲${chat?.nombre}", fontSize = 20.sp)
-                                otroUsuarioId == null -> Text($"👤${chat?.nombre}}", fontSize = 20.sp)
-                                else -> AvatarUsuarioCargado(otroUsuarioId, 45.dp) {
-                                    Text(chat.nombre, fontSize = 20.sp, modifier = Modifier.padding(6.dp, 0.dp))
-                                }
+                DndBoton(
+                    onClick = {
+                        when {
+                            chat == null -> Unit
+                            chat.tipo == TipoChat.EVENTO -> chat.eventoId?.let(onInspectEvento)
+                            else -> chat.participantes?.let { it -> onInspectUsuario(it.first { dat -> dat != uiState.currentUserId }) }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().align(Alignment.CenterVertically),
+                ) {
+                    Row (horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(6.dp)) {
+
+                        when {
+                            chat?.tipo == TipoChat.EVENTO -> Text("🎲${chat?.nombre}", fontSize = 20.sp)
+                            otroUsuarioId == null -> Text($"👤${chat?.nombre}}", fontSize = 20.sp)
+                            else -> AvatarUsuarioCargado(otroUsuarioId, 40.dp) {
+                                Text(chat.nombre, fontSize = 20.sp, fontStyle = FontStyle.Normal, modifier = Modifier.padding(6.dp, 0.dp))
                             }
                         }
                     }
                 }
+
             }
 
             // Body
