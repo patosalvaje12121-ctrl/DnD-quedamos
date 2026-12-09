@@ -180,8 +180,21 @@ fun HomeEventViewRoot(
             item(span = StaggeredGridItemSpan.FullLine) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = uiState.soloApuntados,
+                            onCheckedChange = {
+                                viewModel.cambiarSoloApuntados(it)
+                            }
+                        )
+
+                        Text("Eventos inscrito")
+                    }
                     Button(
                         onClick = { mostrarFiltro = true }
                     ) {

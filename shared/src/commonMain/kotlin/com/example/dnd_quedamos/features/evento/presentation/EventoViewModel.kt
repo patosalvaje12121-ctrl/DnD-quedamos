@@ -20,17 +20,20 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.time.ExperimentalTime
+import com.example.dnd_quedamos.core.session.CurrentUserProvider
 
 data class EventoUiState(
     val dataEventos: List<DataEvento>,
     val nombreFiltro: String = "",
     val tipoFiltro: TipoActividad? = null,
     val minimoPlazas: Int = 0,
-    val fechaMasCercana: Boolean = false
+    val fechaMasCercana: Boolean = false,
+    val soloApuntados: Boolean = false
 )
 
 class EventoViewModel(
-    private val managerEventoUseCase: ManagerEventoUseCase
+    private val managerEventoUseCase: ManagerEventoUseCase,
+    private val currentUserProvider: CurrentUserProvider
 ): ViewModel() {
 
     // Expose screen UI state
@@ -52,13 +55,15 @@ class EventoViewModel(
                 .onSuccess {
                         ret ->
                     todos = ret
+                    miId = currentUserProvider.currentUser()?.id
                     _uiState.update {
                         it.copy(
                             dataEventos = aplicarFiltro(
                                 it.nombreFiltro,
                                 it.tipoFiltro,
                                 it.minimoPlazas,
-                                it.fechaMasCercana
+                                it.fechaMasCercana,
+                                it.soloApuntados
                             )
                         )
                     }
@@ -70,6 +75,7 @@ class EventoViewModel(
 
     // lista sin filtrar, para poder quitar el filtro sin volver a pedirla
     private var todos = listOf<DataEvento>()
+    private var miId: Int? = null
 
     fun quitarFiltro() {
         filtrar("", null, 0, false)
@@ -81,12 +87,14 @@ class EventoViewModel(
         nombre: String,
         tipo: TipoActividad?,
         minimoPlazas: Int,
-        fechaMasCercana: Boolean
+        fechaMasCercana: Boolean,
+        soloApuntados: Boolean
     ): List<DataEvento> {
 
         var filtrados = todos.filter { e ->
             (nombre.isBlank() || e.nombre.contains(nombre.trim(), ignoreCase = true)) &&
-                    (tipo == null || e.tipoActividad == tipo) && e.plazasLibres >= minimoPlazas
+                    (tipo == null || e.tipoActividad == tipo) && e.plazasLibres >= minimoPlazas &&
+                    (!soloApuntados || e.participantes.any { it == miId })
         }
 
         if (fechaMasCercana) {
@@ -117,7 +125,23 @@ class EventoViewModel(
                     nombre,
                     tipo,
                     minimoPlazas,
-                    fechaMasCercana
+                    fechaMasCercana,
+                    it.soloApuntados
+                )
+            )
+        }
+    }
+
+    fun cambiarSoloApuntados(soloApuntados: Boolean) {
+        _uiState.update {
+            it.copy(
+                soloApuntados = soloApuntados,
+                dataEventos = aplicarFiltro(
+                    it.nombreFiltro,
+                    it.tipoFiltro,
+                    it.minimoPlazas,
+                    it.fechaMasCercana,
+                    soloApuntados
                 )
             )
         }
