@@ -29,6 +29,7 @@ import com.example.dnd_quedamos.features.evento.ui.PantallaFormularioEvento
 import com.example.dnd_quedamos.features.evento.ui.PantallaGestion
 import com.example.dnd_quedamos.features.evento.ui.PantallaViewEvent
 import com.example.dnd_quedamos.features.mapa.ui.VistaMainMapa
+import com.example.dnd_quedamos.features.navegacion.ui.AppNavigationSuite
 import com.example.dnd_quedamos.features.usuario.ui.ViewUserRoot
 import com.example.dnd_quedamos.resources.Res
 import com.example.dnd_quedamos.resources.app_logo
