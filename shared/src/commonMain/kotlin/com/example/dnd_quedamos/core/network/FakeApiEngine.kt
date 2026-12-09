@@ -8,6 +8,7 @@ import io.ktor.client.engine.mock.respondError
 import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.Url
 import io.ktor.http.headersOf
 import kotlinx.coroutines.delay
 import com.example.dnd_quedamos.core.session.CurrentUserProvider
@@ -31,8 +32,8 @@ import kotlin.time.Duration.Companion.milliseconds
 /** Simula el tiempo de respuesta de una red real (para ver estados de carga). */
 private const val RETARDO_MS = 100L
 
-/** Prefijo de todas las rutas: es la parte de ruta de BASE_URL ("/api/"). */
-internal const val API = "/api"
+/** Prefijo de todas las rutas: la parte de ruta de BASE_URL, sin la "/" final (p. ej. "/dnd-quedamos/api"). */
+internal val API = Url(BASE_URL).encodedPath.trimEnd('/')
 
 fun createFakeApiEngine(currentUserProvider: CurrentUserProvider): HttpClientEngine = MockEngine { request ->
     delay(RETARDO_MS.milliseconds)

@@ -97,7 +97,7 @@ class MapaViewModel(
                 }
                 .onFailure { e ->
                     mostrarMensajeTemporal(e.message?:"")
-                    //_uiState.update { it.copy(error = e.message) }
+                //_uiState.update { it.copy(error = e.message) }
                 }
         }
     }

@@ -61,7 +61,7 @@ const val USE_FAKE_API = true
 val networkModule = module {
     single<HttpClient> {
         if (USE_FAKE_API) createHttpClient(createFakeApiEngine(get<CurrentUserProvider>()))
-        else createHttpClient()
+        else createHttpClient(currentUserProvider = get<CurrentUserProvider>())
     }
 }
 
