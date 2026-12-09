@@ -79,7 +79,7 @@ object DndSkins {
     // Presets
     val panel = SkinPanel(
         fondo = panelMarco,
-        colorContenido = DndColores.onPrimary,
+        colorContenido = DndColores.onSecondary,
         padding = PaddingValues(8.dp),
     )
 
@@ -90,19 +90,19 @@ object DndSkins {
     )
 
     val panel_alt = SkinPanel(
-        fondo = panelMarco.conTinte(lightTint(DndColores.secondaryFixedDim, 0.6f)),
+        fondo = panelMarco.conTinte(lightTint(DndColores.primaryFixedDim, 0.6f)),
         colorContenido = DndColores.onSecondary,
         padding = PaddingValues(8.dp),
     )
 
     val filaPanel = SkinPanel(
-        fondo = panelFilaChat,
+        fondo = panelFilaChat.conTinte(ColorFilter.tint(DndColores.inversePrimary)),
         colorContenido = DndColores.onPrimary,
     )
 
     val filaInPanel = SkinPanel(
-        fondo = panelINFilaChat,
-        colorContenido = DndColores.onSecondary,
+        fondo = panelINFilaChat.conTinte(ColorFilter.tint(DndColores.secondaryContainer)),
+        colorContenido = DndColores.onSecondaryContainer,
     )
 
     object Botones {
@@ -111,7 +111,7 @@ object DndSkins {
         /** Acción principal de la pantalla (Guardar, Apuntarme, Iniciar sesión…). */
         val principal = SkinBoton(
             normal = Fondo.Solido(DndColores.primary, borde = Borde.Linea(DndColores.inversePrimary)),
-            pulsado = Fondo.Solido(DndColores.inversePrimary, borde = Borde.Linea(DndColores.inversePrimary)),
+            pulsado = Fondo.Solido(DndColores.inversePrimary, borde = Borde.Linea(DndColores.primaryContainer)),
             colorContenido = DndColores.onPrimary,
         )
 
@@ -120,22 +120,22 @@ object DndSkins {
             SkinBoton(
                 normal = marcoFino,
                 pulsado = marcoFino.conTinte(Fondo.OSCURECER),
-                colorContenido = DndColores.onPrimary,
+                colorContenido = DndColores.onSecondary,
                 padding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
             )
         }
 
         /** Acción terciaria: destacar. */
         val secundario: SkinBoton = SkinBoton(
-            normal = Fondo.Gradient(DndColores.primary, DndColores.surfaceTint, forma = forma, borde = Borde.Doble(DndColores.inverseSurface)),
-            pulsado = Fondo.Solido(DndColores.inversePrimary, forma = forma, borde = Borde.Doble(DndColores.inverseSurface)),
-            colorContenido = DndColores.inverseSurface,
+            normal = Fondo.Gradient(DndColores.primary, DndColores.inversePrimary, forma = forma, borde = Borde.Doble(DndColores.secondary)),
+            pulsado = Fondo.Solido(DndColores.primaryContainer, forma = forma, borde = Borde.Doble(DndColores.secondary)),
+            colorContenido = DndColores.onPrimary,
         )
 
         val terciario = SkinBoton(
-            normal = Fondo.Solido(DndColores.primaryFixed, borde = Borde.Linea(DndColores.primaryFixedDim)),
-            pulsado = Fondo.Solido(DndColores.primaryFixedDim, borde = Borde.Linea(DndColores.surfaceTint)),
-            colorContenido = DndColores.onSecondary
+            normal = Fondo.Solido(DndColores.primaryFixed, borde = Borde.Linea(DndColores.primary)),
+            pulsado = Fondo.Solido(DndColores.primaryFixedDim, borde = Borde.Linea(DndColores.inversePrimary)),
+            colorContenido = DndColores.onPrimaryFixed,
         )
 
 
@@ -143,7 +143,7 @@ object DndSkins {
         val texto = SkinBoton(
             normal = Fondo.Solido(Color.Transparent, forma),
             pulsado = Fondo.Solido(DndColores.primary.copy(alpha = 0.12f), forma),
-            colorContenido = DndColores.tertiary,
+            colorContenido = DndColores.inversePrimary,
             padding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
         )
     }

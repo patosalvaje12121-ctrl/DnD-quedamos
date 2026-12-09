@@ -4,75 +4,73 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Paleta de la app (tema oscuro "pergamino y vino").
+ * Paleta de la app (tema oscuro sacado del logo: dragón morado, pergamino crema y granate).
  * Dentro de las pantallas se lee SIEMPRE con MaterialTheme.colorScheme, nunca con esta val:
  * así, si algún día hay tema claro o variantes, ninguna pantalla cambia.
  */
 val DndColores: ColorScheme =
     ColorScheme(
-        // Gold
-        primary = Color(0xFFD9A32F),
-        onPrimary = Color(0xFF3A0C15),
-        primaryContainer = Color(0xFF7A1521),
-        onPrimaryContainer = Color(0xFFF6D88A),
-        inversePrimary = Color(0xFF9C6410),
+        // Morado dragón
+        primary = Color(0xFFA04FB0),
+        onPrimary = Color(0xFFFFF4DA),
+        primaryContainer = Color(0xFF5A1F68),
+        onPrimaryContainer = Color(0xFFF3D9F7),
+        inversePrimary = Color(0xFF7A2D89),
 
-        // Rose
-        secondary = Color(0xFFD08A94),
-        onSecondary = Color(0xFF42091B),
-        secondaryContainer = Color(0xFF6A2640),
-        onSecondaryContainer = Color(0xFFF4D3DA),
+        // Crema pergamino
+        secondary = Color(0xFFF2DDA4),
+        onSecondary = Color(0xFF3E0F24),
+        secondaryContainer = Color(0xFF6B1D35),
+        onSecondaryContainer = Color(0xFFFBE9C2),
 
-        // Violet
-        tertiary = Color(0xFFB9A0F0),
-        onTertiary = Color(0xFF2A0F3F),
-        tertiaryContainer = Color(0xFF55307A),
-        onTertiaryContainer = Color(0xFFE6D6FF),
+        // Oro
+        tertiary = Color(0xFFE6B447),
+        onTertiary = Color(0xFF3E0F24),
+        tertiaryContainer = Color(0xFF6E4A10),
+        onTertiaryContainer = Color(0xFFFCE7B0),
 
-        background = Color(0xFF16080F),
-        onBackground = Color(0xFFEFE2C0),
+        background = Color(0xFF24091A),
+        onBackground = Color(0xFFF6E7C4),
 
-        surface = Color(0xFF1E0F17),
-        onSurface = Color(0xFFF3E9CC),
-        surfaceVariant = Color(0xFF50303F),
-        onSurfaceVariant = Color(0xFFDCC4CC),
-        surfaceTint = Color(0xFFE4B54A),
+        surface = Color(0xFF2E0D20),
+        onSurface = Color(0xFFF8EBCB),
+        surfaceVariant = Color(0xFF4F2240),
+        onSurfaceVariant = Color(0xFFE2C8DA),
+        surfaceTint = Color(0xFFC77DD3),
 
-        inverseSurface = Color(0xFFF1E4B8),
-        inverseOnSurface = Color(0xFF2E0E1D),
+        inverseSurface = Color(0xFFFBF0CF),
+        inverseOnSurface = Color(0xFF3E0F24),
 
-        error = Color(0xFFEA6857),
-        onError = Color(0xFF690005),
-        errorContainer = Color(0xFF93000A),
-        onErrorContainer = Color(0xFFFFDAD6),
+        // Rojo cuernos
+        error = Color(0xFFE5604F),
+        onError = Color(0xFF4A0A08),
+        errorContainer = Color(0xFF8E1F1A),
+        onErrorContainer = Color(0xFFFFDAD4),
 
-        outline = Color(0xFFA3818E),
-        outlineVariant = Color(0xFF5A3C4A),
+        outline = Color(0xFFA782A0),
+        outlineVariant = Color(0xFF5C3352),
         scrim = Color(0xFF000000),
 
-        surfaceDim = Color(0xFF1A0B12),
-        surfaceBright = Color(0xFF42202F),
-        surfaceContainerLowest = Color(0xFF110509),
-        surfaceContainerLow = Color(0xFF220F19),
-        surfaceContainer = Color(0xFF2A141F),
-        surfaceContainerHigh = Color(0xFF351B28),
-        surfaceContainerHighest = Color(0xFF412333),
+        surfaceDim = Color(0xFF200816),
+        surfaceBright = Color(0xFF4A1E3C),
+        surfaceContainerLowest = Color(0xFF180511),
+        surfaceContainerLow = Color(0xFF2A0C1E),
+        surfaceContainer = Color(0xFF341027),
+        surfaceContainerHigh = Color(0xFF3F1631),
+        surfaceContainerHighest = Color(0xFF4A1D3B),
 
-        // Fixed: gold
-        primaryFixed = Color(0xFFFFE19A),
-        primaryFixedDim = Color(0xFFE6B94F),
-        onPrimaryFixed = Color(0xFF2B0710),
-        onPrimaryFixedVariant = Color(0xFF7D2A12),
+        primaryFixed = Color(0xFFF0D6F5),
+        primaryFixedDim = Color(0xFFD9A9E3),
+        onPrimaryFixed = Color(0xFF2E0838),
+        onPrimaryFixedVariant = Color(0xFF5A1F68),
 
-        // Fixed: orchid / purple-leaning
-        secondaryFixed = Color(0xFFE8CBF2),
-        secondaryFixedDim = Color(0xFFCFA3DE),
-        onSecondaryFixed = Color(0xFF3A0F4A),
-        onSecondaryFixedVariant = Color(0xFF6A3A7E),
+        secondaryFixed = Color(0xFFFBF0CF),
+        secondaryFixedDim = Color(0xFFF2DDA4),
+        onSecondaryFixed = Color(0xFF3E0F24),
+        onSecondaryFixedVariant = Color(0xFF6B1D35),
 
-        // Fixed: violet
-        tertiaryFixed = Color(0xFFEFE5FF),
-        tertiaryFixedDim = Color(0xFFCDB8F5),
-        onTertiaryFixed = Color(0xFF1F0A33),
-        onTertiaryFixedVariant = Color(0xFF4B2D78),
+        tertiaryFixed = Color(0xFFFCE7B0),
+        tertiaryFixedDim = Color(0xFFE6B447),
+        onTertiaryFixed = Color(0xFF2E1A00),
+        onTertiaryFixedVariant = Color(0xFF6E4A10),
     )
