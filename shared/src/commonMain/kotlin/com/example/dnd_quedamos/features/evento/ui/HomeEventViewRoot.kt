@@ -27,7 +27,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -98,7 +97,6 @@ private const val LINEAS_DESCRIPCION = 4
 fun HomeEventViewRoot(
     modifier: Modifier = Modifier,
     onAbrirDesc: (eventoId: Int) -> Unit = {},
-    onAbrirChat: (eventoId: Int) -> Unit = {},
     viewModel: EventoViewModel = koinViewModel()
 ) {
     LaunchedEffect(Unit) { viewModel.inicializar() }
@@ -199,7 +197,7 @@ fun HomeEventViewRoot(
                 items = uiState.dataEventos,
                 key = { it.id },
             ) { evento ->
-                EventoCard(evento = evento, onAbrirDesc = onAbrirDesc, onAbrirChat = onAbrirChat)
+                EventoCard(evento = evento, onAbrirDesc = onAbrirDesc)
             }
         }
     }
@@ -211,7 +209,6 @@ fun HomeEventViewRoot(
 private fun EventoCard(
     evento: DataEvento,
     onAbrirDesc: (eventoId: Int) -> Unit = {},
-    onAbrirChat: (eventoId: Int) -> Unit = {},
 ) {
     val painter = painterResource(DndSkins.panelMapa.res)
     val ratioFondo = painter.intrinsicSize.let { s ->
@@ -292,10 +289,6 @@ private fun EventoCard(
                     )
                 }
 
-                Spacer(Modifier.height(gap * 0.5f))
-                TextButton(onClick = { onAbrirChat(evento.id) }) {
-                    Text("💬 Chat", fontSize = bodySize)
-                }
             }
         }
     }

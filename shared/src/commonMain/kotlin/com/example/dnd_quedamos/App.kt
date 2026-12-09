@@ -89,13 +89,6 @@ fun App(
                                         eventoId
                                     )
                                 )
-                            },
-                            onAbrirChat = { eventoId ->
-                                navController.navigate(
-                                    Route.ChatEvento(
-                                        eventoId
-                                    )
-                                )
                             }
                         )
                     }
