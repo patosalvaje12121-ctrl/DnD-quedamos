@@ -12,7 +12,6 @@ kotlin {
 
 dependencies {
     implementation(project(":shared"))
-    implementation(libs.androidx.compose.material.core)
     implementation(libs.maplibre.compose)
     implementation(compose.desktop.currentOs)
     implementation(libs.kotlinx.coroutinesSwing)
