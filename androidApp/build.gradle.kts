@@ -18,6 +18,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
 
     implementation(platform(libs.koin.bom))
+    implementation(libs.androidx.window)
     implementation(libs.koin.android)
 
     // Notificaciones: WorkManager programa el Worker que lanza la notificación

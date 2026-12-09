@@ -2,17 +2,23 @@ package com.example.dnd_quedamos
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.window.layout.WindowMetricsCalculator
 import com.example.dnd_quedamos.notifications.EXTRA_TO_SCREEN
 import com.example.dnd_quedamos.notifications.NotificationScheduler
 import kotlinx.serialization.json.Json
@@ -40,6 +46,16 @@ class MainActivity : ComponentActivity() {
         // Pantalla pedida por la notificación si la app estaba cerrada (null = ninguna).
         // Solo si savedInstanceState == null: al girar la pantalla el Intent sigue siendo el mismo y no hay que volver a navegar.
         if (savedInstanceState == null) toScreen = jsonToRoute(intent)
+
+        val bounds = WindowMetricsCalculator.getOrCreate()
+            .computeCurrentWindowMetrics(this).bounds
+        val density = resources.displayMetrics.density
+        val smallestWidthDp = minOf(bounds.width(), bounds.height()) / density
+
+        requestedOrientation = if (smallestWidthDp < 600)
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        else
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
 
         setContent {
             App(toScreen = toScreen)

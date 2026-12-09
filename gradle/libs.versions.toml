@@ -21,6 +21,8 @@ ktor = "3.6.1"
 kotlinx-serialization = "1.12.0"
 kotlinx-datetime = "0.7.1"
 work = "2.12.0"
+composeMaterialCore = "1.7.2"
+window = "1.5.1"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -63,6 +65,8 @@ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.
 
 # WorkManager (notificaciones locales programadas, solo Android)
 worker-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
+androidx-compose-material-core = { group = "androidx.wear.compose", name = "compose-material-core", version.ref = "composeMaterialCore" }
+androidx-window = { group = "androidx.window", name = "window", version.ref = "window" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

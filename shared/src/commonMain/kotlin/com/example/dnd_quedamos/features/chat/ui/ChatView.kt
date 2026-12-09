@@ -146,7 +146,7 @@ fun ChatView(
                                 otroUsuarioId == null -> Text($"👤${chat?.nombre}}", fontSize = 20.sp)
                                 else -> AvatarUsuarioCargado(otroUsuarioId, 45.dp) {
                                     Text(chat.nombre, fontSize = 20.sp, modifier = Modifier.padding(6.dp, 0.dp))
-                                }   // only reached with a real id
+                                }
                             }
                         }
                     }
@@ -183,7 +183,7 @@ fun ChatView(
 
             // Barra de escritura
             Row(
-                Modifier.fillMaxWidth().padding(8.dp),
+                Modifier.fillMaxWidth().padding(8.dp, 0.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 OutlinedTextField(
@@ -193,7 +193,7 @@ fun ChatView(
                     maxLines = 4,
                     modifier = Modifier.weight(1f).focusRequester(focusRequester),
                 )
-                Spacer(Modifier.padding(4.dp))
+                //Spacer(Modifier.padding(4.dp))
                 FilledIconButton(
                     onClick = {
                         viewModel.enviar()
