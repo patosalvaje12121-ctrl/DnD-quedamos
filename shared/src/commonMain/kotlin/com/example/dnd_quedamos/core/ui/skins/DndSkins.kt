@@ -60,7 +60,7 @@ object DndSkins {
     // Se adaptan al contenedor
     val panelFilaChat = Fondo.NineSlice(
         res = Textures.panelOuter,
-        corte = Corte.px(izq = 60, arriba = 90, der = 60, abajo = 100, ancho = 2048, alto = 412),
+        corte = Corte.px(izq = 30, arriba = 30, der = 30, abajo = 40, ancho = 994, alto = 266),
         anchoDiseno = 512.dp,
     )
 
@@ -101,7 +101,7 @@ object DndSkins {
     )
 
     val filaInPanel = SkinPanel(
-        fondo = panelINFilaChat.conTinte(ColorFilter.tint(DndColores.secondaryContainer)),
+        fondo = panelINFilaChat,
         colorContenido = DndColores.onSecondaryContainer,
     )
 

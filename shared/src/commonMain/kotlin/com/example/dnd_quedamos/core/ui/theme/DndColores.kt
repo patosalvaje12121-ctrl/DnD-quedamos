@@ -12,34 +12,34 @@ val DndColores: ColorScheme =
     ColorScheme(
         // Morado dragón
         primary = Color(0xFFA04FB0),
-        onPrimary = Color(0xFFFFF4DA),
+        onPrimary = Color(0xFFF9DAFF),
         primaryContainer = Color(0xFF5A1F68),
         onPrimaryContainer = Color(0xFFF3D9F7),
         inversePrimary = Color(0xFF7A2D89),
 
         // Crema pergamino
         secondary = Color(0xFFF2DDA4),
-        onSecondary = Color(0xFF3E0F24),
-        secondaryContainer = Color(0xFF6B1D35),
+        onSecondary = Color(0xFF2A0F45),
+        secondaryContainer = Color(0xFF462073),
         onSecondaryContainer = Color(0xFFFBE9C2),
 
         // Oro
         tertiary = Color(0xFFE6B447),
-        onTertiary = Color(0xFF3E0F24),
+        onTertiary = Color(0xFF2A0F45),
         tertiaryContainer = Color(0xFF6E4A10),
         onTertiaryContainer = Color(0xFFFCE7B0),
 
-        background = Color(0xFF24091A),
+        background = Color(0xFF1A0926),
         onBackground = Color(0xFFF6E7C4),
 
-        surface = Color(0xFF2E0D20),
+        surface = Color(0xFF220D31),
         onSurface = Color(0xFFF8EBCB),
-        surfaceVariant = Color(0xFF4F2240),
-        onSurfaceVariant = Color(0xFFE2C8DA),
+        surfaceVariant = Color(0xFF3F2456),
+        onSurfaceVariant = Color(0xFFD8CAE6),
         surfaceTint = Color(0xFFC77DD3),
 
         inverseSurface = Color(0xFFFBF0CF),
-        inverseOnSurface = Color(0xFF3E0F24),
+        inverseOnSurface = Color(0xFF2A0F45),
 
         // Rojo cuernos
         error = Color(0xFFE5604F),
@@ -47,17 +47,17 @@ val DndColores: ColorScheme =
         errorContainer = Color(0xFF8E1F1A),
         onErrorContainer = Color(0xFFFFDAD4),
 
-        outline = Color(0xFFA782A0),
-        outlineVariant = Color(0xFF5C3352),
+        outline = Color(0xFF9A85AD),
+        outlineVariant = Color(0xFF4A3563),
         scrim = Color(0xFF000000),
 
-        surfaceDim = Color(0xFF200816),
-        surfaceBright = Color(0xFF4A1E3C),
-        surfaceContainerLowest = Color(0xFF180511),
-        surfaceContainerLow = Color(0xFF2A0C1E),
-        surfaceContainer = Color(0xFF341027),
-        surfaceContainerHigh = Color(0xFF3F1631),
-        surfaceContainerHighest = Color(0xFF4A1D3B),
+        surfaceDim = Color(0xFF170822),
+        surfaceBright = Color(0xFF3A1F52),
+        surfaceContainerLowest = Color(0xFF11051A),
+        surfaceContainerLow = Color(0xFF1F0C2D),
+        surfaceContainer = Color(0xFF271038),
+        surfaceContainerHigh = Color(0xFF301744),
+        surfaceContainerHighest = Color(0xFF391E50),
 
         primaryFixed = Color(0xFFF0D6F5),
         primaryFixedDim = Color(0xFFD9A9E3),
@@ -66,8 +66,8 @@ val DndColores: ColorScheme =
 
         secondaryFixed = Color(0xFFFBF0CF),
         secondaryFixedDim = Color(0xFFF2DDA4),
-        onSecondaryFixed = Color(0xFF3E0F24),
-        onSecondaryFixedVariant = Color(0xFF6B1D35),
+        onSecondaryFixed = Color(0xFF2A0F45),
+        onSecondaryFixedVariant = Color(0xFF462073),
 
         tertiaryFixed = Color(0xFFFCE7B0),
         tertiaryFixedDim = Color(0xFFE6B447),
