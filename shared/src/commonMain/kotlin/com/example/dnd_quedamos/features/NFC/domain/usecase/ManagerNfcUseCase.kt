@@ -27,4 +27,14 @@ class ManagerNfcUseCase(
 
     suspend fun validarAsistenciaNfc(eventoId: Int, token: String): Boolean =
         managerEventoUseCase.validarAsistenciaNfc(eventoId, token)
+
+    suspend fun nombreEvento(idEvento: Int): String {
+
+        managerEventoUseCase.ObtenerEvento(idEvento).onSuccess { event ->
+            return event.nombre
+        }.onFailure {
+            return ""
+        }
+        return ""
+    }
 }

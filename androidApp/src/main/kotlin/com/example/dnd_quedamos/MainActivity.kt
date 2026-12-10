@@ -41,19 +41,19 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         comprobarPermisoNotificaciones()
 
-        // Pantalla pedida por la notificación si la app estaba cerrada (null = ninguna).
-        // Solo si savedInstanceState == null: al girar la pantalla el Intent sigue siendo el mismo y no hay que volver a navegar.
-        if (savedInstanceState == null) toScreen = jsonToRoute(intent)
+        if (savedInstanceState == null) toScreen = intentToRoute(intent)
 
         setContent {
-            App(toScreen = toScreen)
+            App(
+                toScreen = toScreen,
+                onToScreenConsumed = { toScreen = null }
+            )
         }
     }
 
-    // Con launchMode="singleTop", si MainActivity ya está abierta Android la reutiliza
-    // y entrega aquí el Intent de la notificación en vez de crear una Activity nueva.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent) // <-- Añade también setIntent(intent)
         toScreen = intentToRoute(intent)
     }
 
@@ -69,7 +69,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun extraerRutaNfc(intent: Intent?): Route? {
-        if (intent?.action != NfcAdapter.ACTION_NDEF_DISCOVERED) return null
+        if (System.currentTimeMillis() < NfcIntentHolder.ignorarIntentsHasta) return null
+
+        val action = intent?.action
+        if (action != NfcAdapter.ACTION_NDEF_DISCOVERED &&
+            action != NfcAdapter.ACTION_TAG_DISCOVERED
+        ) return null
 
         val rawMessages = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES, NdefMessage::class.java)
@@ -79,17 +84,24 @@ class MainActivity : ComponentActivity() {
         }
 
         val ndefMessage = rawMessages?.firstOrNull() as? NdefMessage ?: return null
-        val primerRegistro = ndefMessage.records.firstOrNull() ?: return null
-        val contenido = primerRegistro.payload.decodeToString().trim() // "5:fece3d7c..."
+        val record = ndefMessage.records.firstOrNull() ?: return null
+        val payload = record.payload
+
+        val contenido = if (record.tnf == android.nfc.NdefRecord.TNF_WELL_KNOWN &&
+            record.type.contentEquals(android.nfc.NdefRecord.RTD_TEXT) &&
+            payload.isNotEmpty()
+        ) {
+            val langLen = payload[0].toInt() and 0x3F
+            payload.decodeToString(startIndex = 1 + langLen).trim()
+        } else {
+            payload.decodeToString().trim()
+        }
 
         val partes = contenido.split(":", limit = 2)
         val eventoId = partes.getOrNull(0)?.toIntOrNull() ?: return null
         val token = partes.getOrNull(1)?.takeIf { it.isNotBlank() } ?: return null
 
-        // Guardamos el contenido para que VistaNFC lo valide automáticamente al abrirse
         NfcIntentHolder.tagPendiente.value = "$eventoId:$token"
-
-        // Cambia Route.Nfc(eventoId) por el nombre exacto de tu ruta NFC en Route.kt
         return Route.MainNFC(eventoId)
     }
 

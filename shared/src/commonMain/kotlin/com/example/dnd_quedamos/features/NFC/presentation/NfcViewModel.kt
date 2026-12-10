@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.dnd_quedamos.features.NFC.domain.usecase.ManagerNfcUseCase
 import com.example.dnd_quedamos.features.evento.domain.model.DataEvento
-import com.example.dnd_quedamos.features.mapa.domain.usecase.ManagerMapaUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,17 +16,19 @@ data class NfcUiState(
     val eventoSeleccionado: DataEvento? = null,
     val usuarioActualId: Int? = null,
     val mensajeFeedback: String? = null,
+    val esErrorFeedback: Boolean = false,
     val tokenGenerado: String? = null,
     val asistenciaValidada: Boolean = false,
-    val cargando: Boolean = false,
-    val error: String? = null
+    val cargando: Boolean = false
 )
 
 class NfcViewModel(
+    private val eventoId: Int,
     private val managerNfcUseCase: ManagerNfcUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(NfcUiState())
+    private var feedbackJob: Job? = null
     val uiState: StateFlow<NfcUiState> = _uiState.asStateFlow()
 
     init {
@@ -37,21 +39,16 @@ class NfcViewModel(
         viewModelScope.launch {
             val userId = managerNfcUseCase.usuarioActualId()
             _uiState.update { it.copy(usuarioActualId = userId) }
-            cargarEvento(7)
+            cargarEvento(eventoId)
         }
     }
 
     fun cargarEvento(id_evento: Int? = null) {
         if (id_evento == null) {
-            _uiState.update {
-                it.copy(
-                    cargando = false,
-                    error = "No se ha introducido un evento válido"
-                )
-            }
+            mostrarMensajeTemporal("No se ha introducido un evento válido", esError = true)
         } else {
             viewModelScope.launch {
-                _uiState.update { it.copy(cargando = true, error = null) }
+                _uiState.update { it.copy(cargando = true) }
                 managerNfcUseCase.obtenerEvento(id_evento)
                     .onSuccess { evento ->
                         _uiState.update { current ->
@@ -62,7 +59,8 @@ class NfcViewModel(
                         }
                     }
                     .onFailure { excepcion ->
-                        _uiState.update { it.copy(error = excepcion.message, cargando = false) }
+                        _uiState.update { it.copy(cargando = false) }
+                        mostrarMensajeTemporal(limpiarErrorApi(excepcion.message), esError = true)
                     }
             }
         }
@@ -75,9 +73,18 @@ class NfcViewModel(
         return userId == organizadorId
     }
 
+    fun mostrarMensajeTemporal(mensaje: String, esError: Boolean = false) {
+        feedbackJob?.cancel()
+        feedbackJob = viewModelScope.launch {
+            _uiState.update { it.copy(mensajeFeedback = mensaje, esErrorFeedback = esError) }
+            delay(5000)
+            _uiState.update { it.copy(mensajeFeedback = null, esErrorFeedback = false) }
+        }
+    }
+
     fun generarToken(id_evento: Int) {
         viewModelScope.launch {
-            _uiState.update { it.copy(cargando = true, error = null, tokenGenerado = null) }
+            _uiState.update { it.copy(cargando = true, tokenGenerado = null) }
             try {
                 val token = managerNfcUseCase.generarTokenNfcEvento(id_evento)
                 _uiState.update {
@@ -88,19 +95,15 @@ class NfcViewModel(
                 }
                 mostrarMensajeTemporal("Token generado. Acerca el tag NFC para grabar.")
             } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        error = e.message ?: "Error al generar el token NFC",
-                        cargando = false
-                    )
-                }
+                _uiState.update { it.copy(cargando = false) }
+                mostrarMensajeTemporal(limpiarErrorApi(e.message), esError = true)
             }
         }
     }
 
     fun validarToken(eventoId: Int, token: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy(cargando = true, error = null, asistenciaValidada = false) }
+            _uiState.update { it.copy(cargando = true, asistenciaValidada = false) }
             try {
                 val valido = managerNfcUseCase.validarAsistenciaNfc(eventoId, token)
                 _uiState.update {
@@ -110,17 +113,26 @@ class NfcViewModel(
                     )
                 }
                 if (valido) {
-                    mostrarMensajeTemporal("¡Asistencia validada correctamente!")
+                    mostrarMensajeTemporal("¡Asistencia al evento ${nombreEvento()} validada correctamente!")
                 }
             } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        asistenciaValidada = false,
-                        error = e.message ?: "Tag NFC inválido o no autorizado",
-                        cargando = false
-                    )
-                }
+                _uiState.update { it.copy(asistenciaValidada = false, cargando = false) }
+                mostrarMensajeTemporal(limpiarErrorApi(e.message), esError = true)
             }
+        }
+    }
+
+    private fun limpiarErrorApi(raw: String?): String {
+        if (raw.isNullOrBlank()) return "Error desconocido"
+        val limpio = if ("Text:" in raw) {
+            raw.substringAfter("Text:").trim().removeSurrounding("\"")
+        } else {
+            raw
+        }
+        return if (limpio == "Unauthorized") {
+            "El tag escaneado no es válido"
+        } else {
+            limpio
         }
     }
 
@@ -128,12 +140,10 @@ class NfcViewModel(
         _uiState.update { it.copy(tokenGenerado = null) }
     }
 
-    // Mensaje de confirmacion por 2 segundos
-    private fun mostrarMensajeTemporal(mensaje: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(mensajeFeedback = mensaje) }
-            delay(2000)
-            _uiState.update { it.copy(mensajeFeedback = null) }
-        }
+    fun nombreEvento(): String = _uiState.value.eventoSeleccionado?.nombre ?: ""
+
+    fun participa(): Boolean {
+        val participanteActual = _uiState.value.usuarioActualId ?: -1
+        return _uiState.value.eventoSeleccionado?.participantes?.contains(participanteActual) == true
     }
 }

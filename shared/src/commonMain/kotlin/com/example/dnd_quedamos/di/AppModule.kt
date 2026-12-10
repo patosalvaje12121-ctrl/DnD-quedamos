@@ -140,7 +140,9 @@ val mapaModule = module {
 
 val nfcModule = module{
     factoryOf(::ManagerNfcUseCase)
-    viewModelOf(::NfcViewModel)
+    viewModel { (eventoId: Int) ->
+        NfcViewModel(eventoId = eventoId, managerNfcUseCase = get())
+    }
 }
 
 val insigniaModule = module {

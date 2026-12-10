@@ -26,12 +26,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.dnd_quedamos.features.NFC.presentation.NfcViewModel
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun VistaNFC(
     modifier: Modifier = Modifier,
     idEvento: Int,
-    viewModel: NfcViewModel = koinViewModel()
+    viewModel: NfcViewModel = koinViewModel(parameters = { parametersOf(idEvento) })
 ) {
     val nfc = rememberNfcPermissionState()
     val scanner = rememberNfcScannerState()
@@ -65,7 +66,7 @@ fun VistaNFC(
         }
     }
 
-    // 4. Cuando el jugador lee un tag físico o móvil emitiendo, validar contra el servidor
+    // 4. Cuando el jugador lee un tag físico o móvil emitiendo
     LaunchedEffect(scanner.ultimoTagLeido) {
         val contenido = scanner.ultimoTagLeido ?: return@LaunchedEffect
         val partes = contenido.split(":", limit = 2)
@@ -73,7 +74,19 @@ fun VistaNFC(
         val tokenLeido = partes.getOrNull(1)
 
         if (eventoLeido != null && !tokenLeido.isNullOrBlank()) {
-            viewModel.validarToken(eventoLeido, tokenLeido)
+            if (eventoLeido != idEvento) {
+                viewModel.mostrarMensajeTemporal(
+                    "Este tag NFC no pertenece al evento ${viewModel.nombreEvento()}.",
+                    esError = true
+                )
+            } else if (!viewModel.participa()) {
+                viewModel.mostrarMensajeTemporal(
+                    "No participas en el evento ${viewModel.nombreEvento()}.",
+                    esError = true
+                )
+            } else {
+                viewModel.validarToken(eventoLeido, tokenLeido)
+            }
         }
         scanner.limpiarEstado()
     }
@@ -81,7 +94,11 @@ fun VistaNFC(
     // 5. Cuando el máster termina de grabar el tag físico
     LaunchedEffect(scanner.tagEscritoConExito) {
         if (scanner.tagEscritoConExito) {
+            viewModel.mostrarMensajeTemporal(
+                "✅ ¡Tag NFC grabado correctamente para el evento ${viewModel.nombreEvento()}!"
+            )
             viewModel.limpiarTokenGenerado()
+            scanner.limpiarEstado()
         }
     }
 
@@ -166,14 +183,6 @@ fun VistaNFC(
                             }
                         }
                     }
-
-                    if (scanner.tagEscritoConExito) {
-                        Text(
-                            text = "✅ ¡Tag NFC grabado correctamente!",
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
                 } else {
                     // MODO JUGADOR
                     Text(
@@ -197,46 +206,26 @@ fun VistaNFC(
 
                 Spacer(Modifier.height(8.dp))
 
-                // --- ZONA DE CONFIRMACIÓN Y ERRORES ---
+                // --- ZONA ÚNICA DE FEEDBACK TEMPORAL ---
                 if (uiState.cargando) {
                     CircularProgressIndicator()
                 }
 
                 uiState.mensajeFeedback?.let { msg ->
                     Text(
-                        text = msg,
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-                if (uiState.asistenciaValidada) {
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer
-                        )
-                    ) {
-                        Text(
-                            text = "✅ ¡Asistencia validada correctamente!",
-                            modifier = Modifier.padding(16.dp),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                }
-
-                uiState.error?.let { err ->
-                    Text(
-                        text = "❌ $err",
-                        color = MaterialTheme.colorScheme.error,
+                        text = if (uiState.esErrorFeedback) "$msg" else msg,
+                        color = if (uiState.esErrorFeedback)
+                            MaterialTheme.colorScheme.error
+                        else
+                            MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
                 }
 
                 scanner.errorHardware?.let { hwErr ->
                     Text(
-                        text = "⚠️ $hwErr",
+                        text = "$hwErr",
                         color = MaterialTheme.colorScheme.error,
                         textAlign = TextAlign.Center
                     )

@@ -37,7 +37,8 @@ import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun App(
-    toScreen: Route? = null
+    toScreen: Route? = null,
+    onToScreenConsumed: () -> Unit = {}
 ) {
     val navController = rememberNavController();
     //val destinoActual = navController.currentBackStackEntryAsState().value?.destination
@@ -73,7 +74,10 @@ fun App(
 
                 // Navegar a una pantalla cuando toScreen vale algo, por ejemplo con una notificacion
                 LaunchedEffect(toScreen) {
-                    toScreen?.let { navController.navigate(it) { launchSingleTop = true } }
+                    toScreen?.let {
+                        navController.navigate(it) { launchSingleTop = true }
+                        onToScreenConsumed()
+                    }
                 }
 
 

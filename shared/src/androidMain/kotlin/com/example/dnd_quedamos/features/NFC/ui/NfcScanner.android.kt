@@ -26,6 +26,7 @@ actual fun rememberNfcScannerState(): NfcScannerState {
     var ultimoTagLeido by remember { mutableStateOf<String?>(null) }
     var tagEscritoConExito by remember { mutableStateOf(false) }
     var errorHardware by remember { mutableStateOf<String?>(null) }
+    var ignorarHasta by remember { mutableStateOf(0L) }
 
     // Asegura detener la emisión HCE si el usuario abandona la pantalla
     DisposableEffect(Unit) {
@@ -41,6 +42,9 @@ actual fun rememberNfcScannerState(): NfcScannerState {
         }
 
         val callback = NfcAdapter.ReaderCallback { tag ->
+            // Evita procesar el mismo tag dos veces seguidas o leerlo justo tras escribirlo
+            if (System.currentTimeMillis() < ignorarHasta) return@ReaderCallback
+
             val textoEscribir = payloadAEscribir
             if (textoEscribir != null) {
                 // MODO ESCRITURA EN TAG FÍSICO (con apertura automática de la app)
@@ -69,9 +73,13 @@ actual fun rememberNfcScannerState(): NfcScannerState {
                     }
                     activity.runOnUiThread {
                         if (ok) {
+                            val bloqueo = System.currentTimeMillis() + 3000L
+                            ignorarHasta = bloqueo
+                            NfcIntentHolder.ignorarIntentsHasta = bloqueo
+
                             tagEscritoConExito = true
-                            escuchando = false
                             payloadAEscribir = null
+                            escuchando = false // Detiene el lector para no leer lo recién grabado
                         } else {
                             errorHardware = "El tag no es escribible o no tiene espacio suficiente."
                         }
@@ -98,7 +106,6 @@ actual fun rememberNfcScannerState(): NfcScannerState {
                                 val langLen = p[0].toInt() and 0x3F
                                 p.decodeToString(startIndex = 1 + langLen)
                             } else {
-                                // Para TNF_MIME_MEDIA ("application/vnd.dndquedamos.nfc") el payload es directo
                                 p.decodeToString()
                             }
                         }
@@ -120,14 +127,19 @@ actual fun rememberNfcScannerState(): NfcScannerState {
                             } else null
                         } else null
                     }
+
                     activity.runOnUiThread {
                         if (!texto.isNullOrBlank()) {
+                            val bloqueo = System.currentTimeMillis() + 3000L
+                            ignorarHasta = bloqueo
+                            NfcIntentHolder.ignorarIntentsHasta = bloqueo
+
                             ultimoTagLeido = texto
-                            escuchando = false
                         } else {
                             errorHardware = "El tag NFC está vacío o no tiene formato válido."
                         }
                     }
+
                 } catch (e: Exception) {
                     activity.runOnUiThread {
                         errorHardware = e.message ?: "Error al leer el tag NFC."
