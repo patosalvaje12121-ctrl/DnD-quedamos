@@ -29,7 +29,7 @@ class GestionViewModel(
             val esAdmin = runCatching { permisos.esAdmin() }.getOrDefault(false)
             val resultado = if (esAdmin) managerEventoUseCase.MostrarEvento() else managerEventoUseCase.MisEventos()
             resultado
-                .onSuccess { _uiState.value = GestionUiState(eventos = it) }
+                .onSuccess { _uiState.value = GestionUiState(eventos = it.filter { e -> !e.esPasado() }) }
                 .onFailure { _uiState.value = _uiState.value.copy(error = it.message) }
         }
     }

@@ -54,6 +54,7 @@ fun UserDetailsScreen(
     onOpenMessageList: (() -> Unit)? = null,
     onMensage: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onOpenHistorial: (() -> Unit)? = null,
 ) {
     Box(
         modifier = modifier.fillMaxSize(),
@@ -78,6 +79,7 @@ fun UserDetailsScreen(
                 insignias = viewModel.insignias,
                 onEditarUsuario = onEditarUsuario,
                 onCerrarSesion = onCerrarSesion,
+                onOpenHistorial = onOpenHistorial,
                 onMensage = { if(viewModel.esPerfilPropio) onOpenMessageList?.invoke() else onMensage?.invoke() }
             )
 
@@ -153,6 +155,7 @@ private fun CartaUsuario(
     onEditarUsuario: (() -> Unit)?,
     onCerrarSesion: (() -> Unit)?,
     onMensage: (() -> Unit)?,
+    onOpenHistorial: (() -> Unit)?,
 ) {
     var verInsignias by remember { mutableStateOf(false) }
     if (verInsignias) {
@@ -227,7 +230,18 @@ private fun CartaUsuario(
                 modifier = Modifier.padding(vertical = 8.dp),
             )
 
+
             if (esPerfilPropio) {
+
+                DndBoton(
+                    onClick = onOpenHistorial,
+                    modifier = Modifier.height(IntrinsicSize.Min),
+                    skin = DndSkins.Botones.principal_fino,
+                ) {
+                    Text("Historial de eventos")
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
 
                 DndBoton(
                     onClick = onCerrarSesion,

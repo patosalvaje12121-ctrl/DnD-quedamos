@@ -77,6 +77,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.window.Dialog
@@ -100,9 +101,11 @@ private const val LINEAS_DESCRIPCION = 4
 fun HomeEventViewRoot(
     modifier: Modifier = Modifier,
     onAbrirDesc: (eventoId: Int) -> Unit = {},
-    viewModel: EventoViewModel = koinViewModel()
+    viewModel: EventoViewModel = koinViewModel(),
+    historial: Boolean = false,
+    onVolver: () -> Unit = {}
 ) {
-    LaunchedEffect(Unit) { viewModel.inicializar() }
+    LaunchedEffect(historial) { viewModel.inicializar(historial) }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var mostrarFiltro by remember { mutableStateOf(false) }
@@ -177,36 +180,52 @@ fun HomeEventViewRoot(
             contentPadding = PaddingValues(16.dp),
             verticalItemSpacing = 12.dp
         ) {
-            // Botón para abrir los filtros + checkbox solo mostrar eventos a los que estas inscrito
-            item(span = StaggeredGridItemSpan.FullLine) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        modifier = Modifier.toggleable(
-                            value = uiState.soloApuntados,
-                            role = Role.Checkbox,
-                            onValueChange = {
-                                viewModel.cambiarSoloApuntados(it)
-                            }
+
+            if (historial) {
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    Column {
+                        TextButton(onClick = onVolver) {
+                            Text("← Volver al perfil")
+                        }
+
+                        Text(
+                            text = "Historial de eventos",
+                            style = MaterialTheme.typography.headlineSmall
                         )
-                        .padding(horizontal = 12.dp)
-                        .heightIn(min = 48.dp),
+                    }
+                }
+            } else {
+                // Botón para abrir los filtros + checkbox solo mostrar eventos a los que estas inscrito
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Checkbox(
-                            checked = uiState.soloApuntados,
-                            onCheckedChange = null
-                        )
+                        Row(
+                            modifier = Modifier.toggleable(
+                                value = uiState.soloApuntados,
+                                role = Role.Checkbox,
+                                onValueChange = {
+                                    viewModel.cambiarSoloApuntados(it)
+                                }
+                            )
+                                .padding(horizontal = 12.dp)
+                                .heightIn(min = 48.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = uiState.soloApuntados,
+                                onCheckedChange = null
+                            )
 
-                        Text(" Solo inscrito")
-                    }
-                    Button(
-                        onClick = { mostrarFiltro = true }
-                    ) {
-                        Text("Filtros")
+                            Text(" Solo inscrito")
+                        }
+                        Button(
+                            onClick = { mostrarFiltro = true }
+                        ) {
+                            Text("Filtros")
+                        }
                     }
                 }
             }
