@@ -21,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -236,22 +238,22 @@ fun PantallaViewEvent(
 
 @Composable
 private fun InfoRow(label: String, value: String) {
-    DndPanel(
-        skin = DndSkins.filaInPanel,
-        modifier = Modifier.fillMaxWidth(),
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Text(label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(12.dp, 0.dp))
+        DndPanel(
+            skin = DndSkins.filaInPanel,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(label)
             Text(
-                text = value,
-                modifier = Modifier.weight(1f),   // takes the remaining width and wraps if needed
+                text = value,   // takes the remaining width and wraps if needed
                 textAlign = TextAlign.End,
+                modifier = Modifier.fillMaxWidth().padding(6.dp)
             )
         }
     }
