@@ -37,7 +37,7 @@ class NfcViewModel(
         viewModelScope.launch {
             val userId = managerNfcUseCase.usuarioActualId()
             _uiState.update { it.copy(usuarioActualId = userId) }
-            cargarEvento(5)
+            cargarEvento(7)
         }
     }
 
@@ -122,6 +122,10 @@ class NfcViewModel(
                 }
             }
         }
+    }
+
+    fun limpiarTokenGenerado() {
+        _uiState.update { it.copy(tokenGenerado = null) }
     }
 
     // Mensaje de confirmacion por 2 segundos

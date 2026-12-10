@@ -2,8 +2,11 @@ package com.example.dnd_quedamos.core.network
 
 import com.example.dnd_quedamos.core.network.FakeEventoServer.participantes
 import com.example.dnd_quedamos.features.evento.data.remote.dto.EventoDto
+import com.example.dnd_quedamos.features.evento.data.remote.dto.NfcTokenResponseDto
 import com.example.dnd_quedamos.features.evento.data.remote.dto.ParticipanteDto
 import com.example.dnd_quedamos.features.evento.data.remote.dto.UbicacionDto
+import com.example.dnd_quedamos.features.evento.data.remote.dto.ValidarNfcRequestDto
+import com.example.dnd_quedamos.features.evento.data.remote.dto.ValidarNfcResponseDto
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError

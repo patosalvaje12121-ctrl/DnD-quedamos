@@ -3,6 +3,9 @@ package com.example.dnd_quedamos
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.nfc.NdefMessage
+import android.nfc.NfcAdapter
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.dnd_quedamos.features.NFC.ui.NfcIntentHolder
 import com.example.dnd_quedamos.notifications.EXTRA_TO_SCREEN
 import com.example.dnd_quedamos.notifications.NotificationScheduler
 import kotlinx.serialization.json.Json
@@ -50,7 +54,43 @@ class MainActivity : ComponentActivity() {
     // y entrega aquí el Intent de la notificación en vez de crear una Activity nueva.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        toScreen = jsonToRoute(intent)
+        toScreen = intentToRoute(intent)
+    }
+
+    /**
+     * Comprueba primero si el Intent viene de un tag NFC; si no, mira si viene de una notificación.
+     */
+    private fun intentToRoute(intent: Intent?): Route? {
+        val rutaNfc = extraerRutaNfc(intent)
+        if (rutaNfc != null) return rutaNfc
+
+        return intent?.getStringExtra(EXTRA_TO_SCREEN)
+            ?.let { runCatching { Json.decodeFromString<Route>(it) }.getOrNull() }
+    }
+
+    private fun extraerRutaNfc(intent: Intent?): Route? {
+        if (intent?.action != NfcAdapter.ACTION_NDEF_DISCOVERED) return null
+
+        val rawMessages = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES, NdefMessage::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES)
+        }
+
+        val ndefMessage = rawMessages?.firstOrNull() as? NdefMessage ?: return null
+        val primerRegistro = ndefMessage.records.firstOrNull() ?: return null
+        val contenido = primerRegistro.payload.decodeToString().trim() // "5:fece3d7c..."
+
+        val partes = contenido.split(":", limit = 2)
+        val eventoId = partes.getOrNull(0)?.toIntOrNull() ?: return null
+        val token = partes.getOrNull(1)?.takeIf { it.isNotBlank() } ?: return null
+
+        // Guardamos el contenido para que VistaNFC lo valide automáticamente al abrirse
+        NfcIntentHolder.tagPendiente.value = "$eventoId:$token"
+
+        // Cambia Route.Nfc(eventoId) por el nombre exacto de tu ruta NFC en Route.kt
+        return Route.MainNFC(eventoId)
     }
 
     private fun jsonToRoute(intent: Intent?): Route? =
