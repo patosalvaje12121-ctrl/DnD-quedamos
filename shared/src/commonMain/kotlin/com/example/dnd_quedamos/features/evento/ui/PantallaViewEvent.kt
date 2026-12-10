@@ -104,14 +104,15 @@ fun PantallaViewEvent(
                             Text(
                                 text = "📍 ${evento.ubicacion.direccion}",
                                 style = MaterialTheme.typography.bodyMedium,
-                                modifier= Modifier.align(Alignment.End)
+                                modifier = Modifier.align(Alignment.End)
                             )
                         }
                     }
                 }
 
                 // ── Details ──────────────────────────────────────────
-                Text("Detalles",
+                Text(
+                    "Detalles",
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(10.dp, 0.dp)
                 )
@@ -158,58 +159,70 @@ fun PantallaViewEvent(
                 }
 
                 // ── Primary actions ──────────────────────────────────
-                val miId = uiState.miId
-                val apuntado = miId in evento.participantes
-                val puedeApuntarse = miId != null && miId != evento.organizadorId
+                if (!evento.esPasado()) {
+                    val miId = uiState.miId
+                    val apuntado = miId in evento.participantes
+                    val puedeApuntarse = miId != null && miId != evento.organizadorId
 
-                if (puedeApuntarse && apuntado) {
+                    if (puedeApuntarse && apuntado) {
+                        AccionBoton(
+                            texto = "Desapuntarme",
+                            onClick = viewModel::desapuntarse,
+                            modifier = Modifier.fillMaxWidth(0.995f)
+                                .align(Alignment.CenterHorizontally),
+                            skin = DndSkins.Botones.terciario,
+                        )
+                    }
+                    if (puedeApuntarse && !apuntado && !evento.estaCompleto) {
+                        AccionBoton(
+                            texto = "Apuntarme",
+                            onClick = viewModel::apuntarse,
+                            modifier = Modifier.fillMaxWidth(0.995f)
+                                .align(Alignment.CenterHorizontally),
+                            skin = DndSkins.Botones.principal,
+                        )
+                    }
+
                     AccionBoton(
-                        texto = "Desapuntarme",
-                        onClick = viewModel::desapuntarse,
-                        modifier = Modifier.fillMaxWidth(0.995f).align(Alignment.CenterHorizontally),
+                        texto = "Chat del evento",
+                        onClick = onAbrirChat,
+                        modifier = Modifier.fillMaxWidth(0.995f)
+                            .align(Alignment.CenterHorizontally),
                         skin = DndSkins.Botones.terciario,
                     )
-                }
-                if (puedeApuntarse && !apuntado && !evento.estaCompleto) {
-                    AccionBoton(
-                        texto = "Apuntarme",
-                        onClick = viewModel::apuntarse,
-                        modifier = Modifier.fillMaxWidth(0.995f).align(Alignment.CenterHorizontally),
-                        skin = DndSkins.Botones.principal,
+
+                    // ── Manage actions ───────────────────────────────────
+                    if (uiState.puedeGestionar) {
+                        SeparatorOr()
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            DndBoton(
+                                onClick = onEditar,
+                                modifier = Modifier.weight(1f),
+                                skin = DndSkins.Botones.principal_fino,
+                            ) {
+                                Text("Editar")
+                            }
+                            DndBoton(
+                                onClick = { confirmarBorrado = true },
+                                modifier = Modifier.weight(1f),
+                                skin = DndSkins.Botones.principal_fino,
+                            ) {
+                                Text("Borrar")
+                            }
+                        }
+                    }
+                } else {
+                    Text( text = "Evento finalizado",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
                     )
                 }
 
-                AccionBoton(
-                    texto = "Chat del evento",
-                    onClick = onAbrirChat,
-                    modifier = Modifier.fillMaxWidth(0.995f).align(Alignment.CenterHorizontally),
-                    skin = DndSkins.Botones.terciario,
-                )
-
-                // ── Manage actions ───────────────────────────────────
-                if (uiState.puedeGestionar) {
-                    SeparatorOr()
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        DndBoton(
-                            onClick = onEditar,
-                            modifier = Modifier.weight(1f),
-                            skin = DndSkins.Botones.principal_fino,
-                        ) {
-                            Text("Editar")
-                        }
-                        DndBoton(
-                            onClick = { confirmarBorrado = true },
-                            modifier = Modifier.weight(1f),
-                            skin = DndSkins.Botones.principal_fino,
-                        ) {
-                            Text("Borrar")
-                        }
-                    }
-                }
             }
+
 
             if (showBack) {
                 Separator()
