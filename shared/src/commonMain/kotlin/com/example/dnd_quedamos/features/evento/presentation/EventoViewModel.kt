@@ -40,7 +40,7 @@ class EventoViewModel(
     private val _uiState = MutableStateFlow(EventoUiState(listOf<DataEvento> ()))
     val uiState: StateFlow<EventoUiState> = _uiState.asStateFlow()
 
-    fun inicializar(){/*
+    fun inicializar(historial: Boolean = false){/*
         managerEventoUseCase.MostrarEvento()
             .onSuccess { currentState -> _uiState.copy
             _uiState.update { currentState ->
@@ -49,7 +49,7 @@ class EventoViewModel(
                 )
             }
         }*/
-
+        modoHistorial = historial
         viewModelScope.launch {
             managerEventoUseCase.MostrarEvento()
                 .onSuccess {
@@ -76,6 +76,7 @@ class EventoViewModel(
     // lista sin filtrar, para poder quitar el filtro sin volver a pedirla
     private var todos = listOf<DataEvento>()
     private var miId: Int? = null
+    private var modoHistorial = false
 
     fun quitarFiltro() {
         filtrar("", null, 0, false)
@@ -90,6 +91,15 @@ class EventoViewModel(
         fechaMasCercana: Boolean,
         soloApuntados: Boolean
     ): List<DataEvento> {
+
+        if (modoHistorial) {
+            return todos
+                .filter { e ->
+                    e.esPasado() &&
+                            e.participantes.any { it == miId }
+                }
+                .sortedByDescending { it.fecha }
+        }
 
         var filtrados = todos.filter { e ->  !e.esPasado() &&
             (nombre.isBlank() || e.nombre.contains(nombre.trim(), ignoreCase = true)) &&

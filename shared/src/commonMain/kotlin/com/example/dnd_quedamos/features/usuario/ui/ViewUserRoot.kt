@@ -8,6 +8,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.dnd_quedamos.features.usuario.presentation.*
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.dnd_quedamos.features.evento.ui.HomeEventViewRoot
+import com.example.dnd_quedamos.features.evento.presentation.EventoViewModel
 
 @Composable
 fun ViewUserRoot(
@@ -19,6 +24,7 @@ fun ViewUserRoot(
     loginViewModel: LoginUserViewModel = koinViewModel(),
     onOpenMessage: (() -> Unit) = { },
     onOpenMessageList: (() -> Unit) = { },
+    onAbrirDesc: (Int) -> Unit = {},
 ) {
     val perfil by viewModel.uiState.collectAsStateWithLifecycle()
     val edicion by editViewModel.uiState.collectAsStateWithLifecycle()
@@ -34,6 +40,29 @@ fun ViewUserRoot(
     }
     LaunchedEffect(login.completado) {
         if (login.completado && perfil.pagina == UserPage.LOGIN) viewModel.inicializar()
+    }
+
+    var mostrarHistorial by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    if (
+        mostrarHistorial &&
+        perfil.esPerfilPropio &&
+        !perfil.sinSesion &&
+        perfil.dataUsuario != null
+    ) {
+        HomeEventViewRoot(
+            modifier = modifier,
+            historial = true,
+            viewModel = koinViewModel<EventoViewModel>(
+                key = "historial-${perfil.dataUsuario?.id}"
+            ),
+            onVolver = { mostrarHistorial = false },
+            onAbrirDesc = onAbrirDesc
+        )
+
+        return
     }
 
     when (perfil.pagina) {
@@ -68,7 +97,8 @@ fun ViewUserRoot(
             onCerrarSesion = viewModel::cerrarSesion,
             onMensage = onOpenMessage,
             onOpenMessageList = onOpenMessageList,
-            modifier = modifier
+            modifier = modifier,
+            onOpenHistorial = { mostrarHistorial = true },
         )
     }
 }

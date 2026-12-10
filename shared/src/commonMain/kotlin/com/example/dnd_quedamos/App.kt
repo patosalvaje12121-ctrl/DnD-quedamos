@@ -150,7 +150,8 @@ fun App(
                         ViewUserRoot(
                             iD = ruta.userID,
                             onOpenMessageList = { navController.navigate(Route.Chat(-1, -1, TipoChat.DIRECTO.asInt())) },
-                            onOpenMessage = { navController.navigate(Route.ChatWith(ruta.userID)) }
+                            onOpenMessage = { navController.navigate(Route.ChatWith(ruta.userID)) },
+                            onAbrirDesc = { eventoId -> navController.navigate(Route.InspectEvent(eventoId))}
                         )
                     }
 
