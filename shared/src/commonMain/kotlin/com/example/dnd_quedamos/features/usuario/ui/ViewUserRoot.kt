@@ -46,12 +46,7 @@ fun ViewUserRoot(
         mutableStateOf(false)
     }
 
-    if (
-        mostrarHistorial &&
-        perfil.esPerfilPropio &&
-        !perfil.sinSesion &&
-        perfil.dataUsuario != null
-    ) {
+    if ( mostrarHistorial && perfil.esPerfilPropio && !perfil.sinSesion && perfil.dataUsuario != null) {
         HomeEventViewRoot(
             modifier = modifier,
             historial = true,
@@ -61,7 +56,6 @@ fun ViewUserRoot(
             onVolver = { mostrarHistorial = false },
             onAbrirDesc = onAbrirDesc
         )
-
         return
     }
 
