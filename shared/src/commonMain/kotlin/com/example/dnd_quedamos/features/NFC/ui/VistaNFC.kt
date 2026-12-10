@@ -61,5 +61,13 @@ fun VistaNFC(
                 }
             }
         }
+
+        if (viewModel.esManager()){
+            // TODO: Emitir tag NFC
+
+        }
+        else{
+            // TODO: Leer tag NFC
+        }
     }
 }

@@ -43,4 +43,10 @@ class RepositoryEvento(
 
     override suspend fun abandonarEvento(eventoId: Int, usuarioId: Int) =
         api.abandonarEvento(eventoId, usuarioId)
+
+    override suspend fun obtenerTokenNfc(eventoId: Int): String =
+        api.obtenerTokenNfc(eventoId).token
+
+    override suspend fun validarTokenNfc(eventoId: Int, token: String): Boolean =
+        api.validarTokenNfc(eventoId, token).validado
 }

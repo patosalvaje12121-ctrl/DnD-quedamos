@@ -19,9 +19,12 @@ class ManagerNfcUseCase(
     suspend fun usuarioActualId(): Int? =
         currentUserProvider.currentUser()?.id
 
-    suspend fun unirseEvento(eventoId: Int): Result<Unit> =
-        managerEventoUseCase.UnirseEvento(eventoId)
+    suspend fun usuarioActualManager(id_evento: Int): Boolean =
+        currentUserProvider.currentUser()?.id == managerEventoUseCase.ObtenerEvento(id_evento).getOrNull()?.organizadorId
 
-    suspend fun abandonarEvento(eventoId: Int): Result<Unit> =
-        managerEventoUseCase.AbandonarEvento(eventoId)
+    suspend fun generarTokenNfcEvento(eventoId: Int): String =
+        managerEventoUseCase.generarTokenNfcEvento(eventoId)
+
+    suspend fun validarAsistenciaNfc(eventoId: Int, token: String): Boolean =
+        managerEventoUseCase.validarAsistenciaNfc(eventoId, token)
 }

@@ -22,4 +22,8 @@ interface IRepositoryEvento {
     suspend fun unirseEvento(eventoId: Int, usuarioId: Int)
 
     suspend fun abandonarEvento(eventoId: Int, usuarioId: Int)
+
+    suspend fun obtenerTokenNfc(eventoId: Int): String
+
+    suspend fun validarTokenNfc(eventoId: Int, token: String): Boolean
 }

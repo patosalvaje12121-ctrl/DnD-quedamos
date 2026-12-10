@@ -190,6 +190,36 @@ internal object FakeEventoServer {
                         }
                     }
 
+                    // GET eventos/{id}/nfc-token -> el máster pide el token para grabarlo en el NFC
+                    method == HttpMethod.Get && seg.size == 3 && seg[2] == "nfc-token" -> {
+                        val ev = evento(id)
+                        if (usuarioAutenticadoId == null) {
+                            respondError(HttpStatusCode.Unauthorized)
+                        } else if (ev.organizadorId != usuarioAutenticadoId) {
+                            respondError(HttpStatusCode.Forbidden)
+                        } else {
+                            val token = NfcTokenDemo.generar(ev.id, ev.organizadorId)
+                            respondJson(AppJson.encodeToString(NfcTokenResponseDto(ev.id, token)))
+                        }
+                    }
+
+                    // POST eventos/{id}/validar-nfc -> el jugador escanea el tag NFC y envía el token
+                    method == HttpMethod.Post && seg.size == 3 && seg[2] == "validar-nfc" -> {
+                        if (usuarioAutenticadoId == null) {
+                            respondError(HttpStatusCode.Unauthorized)
+                        } else {
+                            val ev = evento(id)
+                            val req = AppJson.decodeFromString<ValidarNfcRequestDto>(cuerpo)
+                            val esValido = NfcTokenDemo.validar(req.token, ev.id, ev.organizadorId)
+                            if (!esValido) {
+                                respondError(HttpStatusCode.Unauthorized)
+                            } else {
+                                // Opcional: si no estaba apuntado o para marcar asistencia en memoria
+                                respondJson(AppJson.encodeToString(ValidarNfcResponseDto(validado = true)))
+                            }
+                        }
+                    }
+
                     // Otras rutas bajo /eventos (p. ej. eventos/{id}/chat la contesta FakeChatServer antes)
                     else -> null
                 }

@@ -16,6 +16,8 @@ data class NfcUiState(
     val eventoSeleccionado: DataEvento? = null,
     val usuarioActualId: Int? = null,
     val mensajeFeedback: String? = null,
+    val tokenGenerado: String? = null,
+    val asistenciaValidada: Boolean = false,
     val cargando: Boolean = false,
     val error: String? = null
 )
@@ -40,10 +42,14 @@ class NfcViewModel(
     }
 
     fun cargarEvento(id_evento: Int? = null) {
-        if (id_evento == null){
-            _uiState.update { it.copy(cargando = false, error = "No se ha introducido un evento válido") }
-        }
-        else{
+        if (id_evento == null) {
+            _uiState.update {
+                it.copy(
+                    cargando = false,
+                    error = "No se ha introducido un evento válido"
+                )
+            }
+        } else {
             viewModelScope.launch {
                 _uiState.update { it.copy(cargando = true, error = null) }
                 managerNfcUseCase.obtenerEvento(id_evento)
@@ -61,35 +67,62 @@ class NfcViewModel(
             }
         }
     }
-    /*
-    // Apuntarse a evento
-    fun unirseAEvento(eventoId: Int) {
+
+    fun esManager(): Boolean {
+        val state = _uiState.value
+        val userId = state.usuarioActualId ?: return false
+        val organizadorId = state.eventoSeleccionado?.organizadorId ?: return false
+        return userId == organizadorId
+    }
+
+    fun generarToken(id_evento: Int) {
         viewModelScope.launch {
-            managerMapaUseCase.unirseEvento(eventoId)
-                .onSuccess {
-                    cargarEventos()
-                    mostrarMensajeTemporal("¡Te has apuntado al evento!")
+            _uiState.update { it.copy(cargando = true, error = null, tokenGenerado = null) }
+            try {
+                val token = managerNfcUseCase.generarTokenNfcEvento(id_evento)
+                _uiState.update {
+                    it.copy(
+                        tokenGenerado = token,
+                        cargando = false
+                    )
                 }
-                .onFailure { e ->
-                    _uiState.update { it.copy(error = e.message) }
+                mostrarMensajeTemporal("Token generado. Acerca el tag NFC para grabar.")
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        error = e.message ?: "Error al generar el token NFC",
+                        cargando = false
+                    )
                 }
+            }
         }
     }
 
-    // Desapuntarse a evento
-    fun abandonarEvento(eventoId: Int) {
+    fun validarToken(eventoId: Int, token: String) {
         viewModelScope.launch {
-            managerMapaUseCase.abandonarEvento(eventoId)
-                .onSuccess {
-                    cargarEventos()
-                    mostrarMensajeTemporal("Te has desapuntado del evento")
+            _uiState.update { it.copy(cargando = true, error = null, asistenciaValidada = false) }
+            try {
+                val valido = managerNfcUseCase.validarAsistenciaNfc(eventoId, token)
+                _uiState.update {
+                    it.copy(
+                        asistenciaValidada = valido,
+                        cargando = false
+                    )
                 }
-                .onFailure { e ->
-                    mostrarMensajeTemporal(e.message?:"")
-                    //_uiState.update { it.copy(error = e.message) }
+                if (valido) {
+                    mostrarMensajeTemporal("¡Asistencia validada correctamente!")
                 }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        asistenciaValidada = false,
+                        error = e.message ?: "Tag NFC inválido o no autorizado",
+                        cargando = false
+                    )
+                }
+            }
         }
-    }*/
+    }
 
     // Mensaje de confirmacion por 2 segundos
     private fun mostrarMensajeTemporal(mensaje: String) {

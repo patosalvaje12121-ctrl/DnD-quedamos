@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { generarTokenNfc, validarTokenNfc } from "./utils/nfcToken";
 
 const app = new Hono<{
   Bindings: CloudflareBindings;
@@ -485,3 +486,43 @@ export default {
     return app.fetch(req, env, ctx);
   },
 };
+
+app.get("/eventos/:id/nfc-token", async (c) => {
+  const eventoId = Number(c.req.param("id"));
+  const userId = c.get("userId");
+  if (userId === null) return c.json({ error: "No autenticado" }, 401);
+
+  const evento = await c.env.DB.prepare(
+    "SELECT id, organizador_id FROM eventos WHERE id = ?"
+  ).bind(eventoId).first<{ id: number; organizador_id: number }>();
+
+  if (!evento) return c.json({ error: "Evento no encontrado" }, 404);
+  if (evento.organizador_id !== userId) return c.json({ error: "No autorizado" }, 403);
+
+  const token = await generarTokenNfc(evento.id, evento.organizador_id, c.env.NFC_SECRET);
+  return c.json({ eventoId: evento.id, token });
+});
+
+app.post("/eventos/:id/validar-nfc", async (c) => {
+  const eventoId = Number(c.req.param("id"));
+  const { token } = await c.req.json<{ token: string }>();
+
+  const evento = await c.env.DB.prepare(
+    "SELECT id, organizador_id FROM eventos WHERE id = ?"
+  ).bind(eventoId).first<{ id: number; organizador_id: number }>();
+
+  if (!evento) return c.json({ error: "Evento no encontrado" }, 404);
+
+  const esValido = await validarTokenNfc(
+    token,
+    evento.id,
+    evento.organizador_id,
+    c.env.NFC_SECRET
+  );
+
+  if (!esValido) {
+    return c.json({ error: "Tag NFC inválido o falsificado" }, 401);
+  }
+
+  return c.json({ validado: true });
+});

@@ -1,7 +1,10 @@
 package com.example.dnd_quedamos.features.evento.data.remote
 
 import com.example.dnd_quedamos.features.evento.data.remote.dto.EventoDto
+import com.example.dnd_quedamos.features.evento.data.remote.dto.NfcTokenResponseDto
 import com.example.dnd_quedamos.features.evento.data.remote.dto.ParticipanteDto
+import com.example.dnd_quedamos.features.evento.data.remote.dto.ValidarNfcRequestDto
+import com.example.dnd_quedamos.features.evento.data.remote.dto.ValidarNfcResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
@@ -72,4 +75,13 @@ class EventoApi(
     suspend fun abandonarEvento(eventoId: Int, usuarioId: Int) {
         client.delete("eventos/$eventoId/participantes/$usuarioId")
     }
+
+    suspend fun obtenerTokenNfc(eventoId: Int): NfcTokenResponseDto =
+        client.get("eventos/$eventoId/nfc-token").body()
+
+    suspend fun validarTokenNfc(eventoId: Int, token: String): ValidarNfcResponseDto =
+        client.post("eventos/$eventoId/validar-nfc") {
+            contentType(ContentType.Application.Json)
+            setBody(ValidarNfcRequestDto(token = token))
+        }.body()
 }
