@@ -3,19 +3,12 @@ package com.example.dnd_quedamos.features.chat.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.dnd_quedamos.core.session.CurrentUserProvider
-import com.example.dnd_quedamos.features.chat.domain.model.DataChat
 import com.example.dnd_quedamos.features.chat.domain.usecase.ManagerChatUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-
-sealed interface ChatListUiState {
-    data object Cargando : ChatListUiState
-    data class Listo(val chats: List<DataChat>, val currentUserID : Int) : ChatListUiState
-    data class Error(val mensaje: String) : ChatListUiState
-}
 
 class ChatListViewModel(
     private val useCase: ManagerChatUseCase,
