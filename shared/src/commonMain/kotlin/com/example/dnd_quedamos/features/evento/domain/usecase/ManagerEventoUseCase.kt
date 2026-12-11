@@ -248,4 +248,28 @@ class ManagerEventoUseCase(
     } catch (e: Exception) {
         Result.failure(e)
     }
+
+    /**
+     * Para el Máster/Organizador: solicita al servidor el token HMAC de un evento
+     * para grabarlo en una etiqueta NFC.
+     *
+     * @param eventoId ID del evento del que se quiere generar el tag NFC.
+     * @return Result con el token hexadecimal de 64 caracteres (fallará con 403 si no es el organizador).
+     */
+    suspend fun generarTokenNfcEvento(eventoId: Int): String {
+        return repositoryEvento.obtenerTokenNfc(eventoId)
+    }
+
+    /**
+     * Para los Jugadores: envía al servidor el token leído de una etiqueta NFC
+     * para comprobar que es auténtico y registrar la asistencia al evento.
+     *
+     * @param eventoId ID del evento leído del tag NFC (ej. de "5:fece3d...").
+     * @param token Token HMAC leído del tag NFC.
+     * @return Result<Boolean> indicando si la validación fue exitosa (fallará con 401 si el tag es falso).
+     */
+    suspend fun validarAsistenciaNfc(eventoId: Int, token: String): Boolean {
+        require(token.isNotBlank()) { "El token NFC está vacío" }
+        return repositoryEvento.validarTokenNfc(eventoId, token.trim())
+    }
 }

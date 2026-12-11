@@ -75,3 +75,23 @@ data class UbicacionDto(
     @SerialName("longitud")
     val longitud: Double,
 )
+
+@Serializable
+data class NfcTokenResponseDto(val eventoId: Int, val token: String)
+
+@Serializable
+data class ValidarNfcRequestDto(
+    val token: String
+)
+
+@Serializable
+data class ValidarNfcResponseDto(
+    val validado: Boolean,
+    val mensaje: String? = null
+)
+
+@Serializable
+data class NfcTagPayloadDto(
+    val eventoId: Int,
+    val token: String
+)

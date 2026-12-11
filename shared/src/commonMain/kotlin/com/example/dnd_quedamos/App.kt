@@ -17,6 +17,7 @@ import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.request.crossfade
 import com.example.dnd_quedamos.core.ui.theme.DndTheme
+import com.example.dnd_quedamos.features.NFC.ui.VistaNFC
 import com.example.dnd_quedamos.features.chat.domain.model.TipoChat
 import com.example.dnd_quedamos.features.chat.domain.model.asInt
 import com.example.dnd_quedamos.features.chat.ui.ChatDirectoResolver
@@ -37,7 +38,8 @@ import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun App(
-    toScreen: Route? = null
+    toScreen: Route? = null,
+    onToScreenConsumed: () -> Unit = {}
 ) {
     val navController = rememberNavController();
     //val destinoActual = navController.currentBackStackEntryAsState().value?.destination
@@ -60,7 +62,10 @@ fun App(
 
                 // Navegar a una pantalla cuando toScreen vale algo, por ejemplo con una notificacion
                 LaunchedEffect(toScreen) {
-                    toScreen?.let { navController.navigate(it) { launchSingleTop = true } }
+                    toScreen?.let {
+                        navController.navigate(it) { launchSingleTop = true }
+                        onToScreenConsumed()
+                    }
                 }
 
 
@@ -92,7 +97,17 @@ fun App(
                                     )
                                 )
                             },
+                            abrirVistaNfc = { idEvento ->
+                                navController.navigate(Route.MainNFC(idEvento))
+                            },
                             onEditar = { navController.navigate(Route.EditEvent(ruta.eventID)) },
+                        )
+                    }
+
+                    composable<Route.MainNFC> { backStackEntry ->
+                        val ruta = backStackEntry.toRoute<Route.MainNFC>()
+                        VistaNFC(
+                            idEvento = ruta.eventoId
                         )
                     }
 
@@ -105,6 +120,9 @@ fun App(
                                         i
                                     )
                                 )
+                            },
+                            onAbrirNfc = { i ->
+                                navController.navigate(Route.MainNFC(i))
                             }
                         )
                     }

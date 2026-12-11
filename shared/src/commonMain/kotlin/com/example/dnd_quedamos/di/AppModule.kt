@@ -15,6 +15,8 @@ import com.example.dnd_quedamos.features.evento.presentation.GestionViewModel
 import com.example.dnd_quedamos.core.session.MutableCurrentUserProvider
 import com.example.dnd_quedamos.core.session.CurrentUserProvider
 import com.example.dnd_quedamos.core.session.FakeCurrentUserProvider
+import com.example.dnd_quedamos.features.NFC.domain.usecase.ManagerNfcUseCase
+import com.example.dnd_quedamos.features.NFC.presentation.NfcViewModel
 import com.example.dnd_quedamos.features.usuario.domain.repository.IRepositoryUsuario
 import com.example.dnd_quedamos.features.usuario.presentation.ViewUserViewModel
 import com.example.dnd_quedamos.features.usuario.presentation.EditUserViewModel
@@ -136,8 +138,15 @@ val mapaModule = module {
     viewModelOf(::MapaSeleccionarViewModel)
 }
 
+val nfcModule = module{
+    factoryOf(::ManagerNfcUseCase)
+    viewModel { (eventoId: Int) ->
+        NfcViewModel(eventoId = eventoId, managerNfcUseCase = get())
+    }
+}
+
 val insigniaModule = module {
     factoryOf(::InsigniasUseCase)
 }
 
-val appModules = listOf(networkModule, sessionModule, eventoModule, chatModule, usuarioModule, notificacionesModule, mapaModule, insigniaModule)
+val appModules = listOf(networkModule, sessionModule, eventoModule, chatModule, usuarioModule, notificacionesModule, mapaModule, insigniaModule, nfcModule)

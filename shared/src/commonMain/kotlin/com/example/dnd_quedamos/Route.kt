@@ -22,6 +22,9 @@ sealed interface Route {
     data object MainMap : Route;
 
     @Serializable
+    data class MainNFC(val eventoId: Int) : Route
+
+    @Serializable
     data object CreateEvent : Route;
 
     @Serializable

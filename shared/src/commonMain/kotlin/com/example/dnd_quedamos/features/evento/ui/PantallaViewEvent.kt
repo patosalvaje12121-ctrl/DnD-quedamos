@@ -21,8 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -106,15 +104,14 @@ fun PantallaViewEvent(
                             Text(
                                 text = "📍 ${evento.ubicacion.direccion}",
                                 style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.align(Alignment.End)
+                                modifier= Modifier.align(Alignment.End)
                             )
                         }
                     }
                 }
 
                 // ── Details ──────────────────────────────────────────
-                Text(
-                    "Detalles",
+                Text("Detalles",
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(10.dp, 0.dp)
                 )
@@ -193,38 +190,44 @@ fun PantallaViewEvent(
                         skin = DndSkins.Botones.terciario,
                     )
 
-                    // ── Manage actions ───────────────────────────────────
-                    if (uiState.puedeGestionar) {
-                        SeparatorOr()
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                AccionBoton(
+                    texto = "NFC",
+                    onClick = { abrirVistaNfc(eventoId) },
+                    modifier = Modifier.fillMaxWidth(0.995f).align(Alignment.CenterHorizontally),
+                    skin = DndSkins.Botones.terciario,
+                )
+
+
+                // ── Manage actions ───────────────────────────────────
+                if (uiState.puedeGestionar) {
+                    SeparatorOr()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        DndBoton(
+                            onClick = onEditar,
+                            modifier = Modifier.weight(1f),
+                            skin = DndSkins.Botones.principal_fino,
                         ) {
-                            DndBoton(
-                                onClick = onEditar,
-                                modifier = Modifier.weight(1f),
-                                skin = DndSkins.Botones.principal_fino,
-                            ) {
-                                Text("Editar")
-                            }
-                            DndBoton(
-                                onClick = { confirmarBorrado = true },
-                                modifier = Modifier.weight(1f),
-                                skin = DndSkins.Botones.principal_fino,
-                            ) {
-                                Text("Borrar")
-                            }
+                            Text("Editar")
+                        }
+                        DndBoton(
+                            onClick = { confirmarBorrado = true },
+                            modifier = Modifier.weight(1f),
+                            skin = DndSkins.Botones.principal_fino,
+                        ) {
+                            Text("Borrar")
                         }
                     }
-                } else {
+                }
+            } else {
                     Text( text = "Evento finalizado",
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     )
                 }
-
             }
-
 
             if (showBack) {
                 Separator()
@@ -263,6 +266,7 @@ private fun InfoRow(label: String, value: String) {
             skin = DndSkins.filaInPanel,
             modifier = Modifier.fillMaxWidth(),
         ) {
+            Text(label)
             Text(
                 text = value,   // takes the remaining width and wraps if needed
                 textAlign = TextAlign.End,
