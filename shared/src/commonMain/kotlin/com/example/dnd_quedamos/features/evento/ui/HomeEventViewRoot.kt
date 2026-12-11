@@ -304,10 +304,10 @@ private fun EventoCard(
                     )
                 }
 
-                Spacer(Modifier.height(gap * 0.5f))
-                TextButton(onClick = { onAbrirChat(evento.id) }) {
-                    Text("💬 Chat", fontSize = bodySize)
+                Row(modifier = Modifier.fillMaxWidth().align(Alignment.End), horizontalArrangement = Arrangement.End) {
+                    Text("Ver mas →", fontSize = bodySize, color = DndColores.primary)
                 }
+
             }
         }
     }
