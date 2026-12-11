@@ -47,7 +47,7 @@ val imagenesInsignia: Map<Insignia, DrawableResource> = mapOf(
 fun ImagenInsignia(
     insignia: Insignia,
     modifier: Modifier = Modifier,
-    size: Dp = 64.dp,
+    size: Dp = 80.dp,
 ) {
     val recurso = imagenesInsignia[insignia] ?: return
     Image(
@@ -67,17 +67,19 @@ fun BannerInsignias(
 ) {
     // IntrinsicSize.Min: sin él, el fondo (Modifier.paint) estira el panel a todo el alto disponible
     DndPanel(skin = DndSkins.filaPanel, modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min), onClick = onClick) {
-        Row(
-            modifier = Modifier.padding(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        Column (modifier = Modifier.padding(6.dp), horizontalAlignment =  Alignment.CenterHorizontally) {
             Text(
                 text = "Insignias (${insignias.size}/${Insignia.entries.size})",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
-            insignias.forEach { ImagenInsignia(it, size = 32.dp) }
+            Row(
+                modifier = Modifier.padding(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                insignias.forEach { ImagenInsignia(it, size = 45.dp) }
+            }
         }
     }
 }
