@@ -11,15 +11,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class MapaUiState(
-    val eventos: List<DataEvento> = emptyList<DataEvento>(),
-    val eventoSeleccionado: DataEvento? = null,
-    val usuarioActualId: Int? = null,
-    val mensajeFeedback: String? = null,
-    val cargando: Boolean = false,
-    val error: String? = null
-)
-
 class MapaViewModel(
     private val managerMapaUseCase: ManagerMapaUseCase
 ) : ViewModel() {

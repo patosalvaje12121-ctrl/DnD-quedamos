@@ -15,15 +15,6 @@ import org.maplibre.compose.location.LocationPuck
 import org.maplibre.compose.location.LocationState
 import org.maplibre.spatialk.geojson.Position
 
-data class MapaSelUiState(
-    val ubicacionSeleccionada: Position? = null,
-    val usuarioActualId: Int? = null,
-    val mensajeFeedback: String? = null,
-    val cargando: Boolean = false,
-    val error: String? = null,
-    val posicion: Position? = null
-)
-
 class MapaSeleccionarViewModel(
     private val managerMapaUseCase: ManagerMapaUseCase
 ) : ViewModel() {
