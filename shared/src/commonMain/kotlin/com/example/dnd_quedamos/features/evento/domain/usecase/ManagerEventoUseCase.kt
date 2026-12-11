@@ -221,7 +221,7 @@ class ManagerEventoUseCase(
     }
 
     private fun DataEvento.limpio(): DataEvento =
-        copy(nombre = nombre.trim(), descripcion = descripcion.trim())
+        copy(nombre = nombre.trim(), descripcion = descripcion.trim(), imagenLink = imagenLink.trim())
 
     /**
      * Devuelve el error de validación, o null si el evento es válido.
@@ -235,6 +235,8 @@ class ManagerEventoUseCase(
             evento.fecha <= Clock.System.now() -> "La fecha del evento tiene que ser futura"
             evento.maxParticipantes <= 0 -> "Tiene que haber al menos una plaza"
             u.latitud !in -90.0..90.0 || u.longitud !in -180.0..180.0 -> "La ubicación no es válida"
+            evento.imagenLink.isNotEmpty() && !evento.imagenLink.startsWith("http://") &&
+                !evento.imagenLink.startsWith("https://") -> "El link de la imagen no es válido"
             else -> return null
         }
         return IllegalArgumentException(error)

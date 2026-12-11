@@ -45,7 +45,7 @@ type FilaEvento = {
   nombre: string;
   descripcion: string | null;
   fecha: string;
-  id_image: number;
+  imagen_link: string | null;
   direccion: string | null;
   latitud: number;
   longitud: number;
@@ -60,7 +60,7 @@ async function eventoJson(db: D1Database, e: FilaEvento) {
     nombre: e.nombre,
     descripcion: e.descripcion,
     fecha: e.fecha,
-    id_image: e.id_image,
+    imagenLink: e.imagen_link,
     ubicacion: { direccion: e.direccion, latitud: e.latitud, longitud: e.longitud },
     tipoActividad: e.tipo_actividad,
     organizadorId: e.organizador_id,
@@ -79,12 +79,12 @@ app.post("/eventos", async (c) => {
   const db = c.env.DB;
   const ev = await db
     .prepare(
-      `INSERT INTO eventos (nombre, descripcion, fecha, id_image, direccion, latitud, longitud,
+      `INSERT INTO eventos (nombre, descripcion, fecha, imagen_link, direccion, latitud, longitud,
          tipo_actividad, organizador_id, max_participantes)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`
     )
     .bind(
-      b.nombre, b.descripcion ?? null, b.fecha, b.id_image,
+      b.nombre, b.descripcion ?? null, b.fecha, b.imagenLink ?? null,
       b.ubicacion.direccion ?? null, b.ubicacion.latitud, b.ubicacion.longitud,
       b.tipoActividad ?? null, b.organizadorId, b.maxParticipantes
     )
@@ -125,12 +125,12 @@ app.put("/eventos/:id", async (c) => {
   const b = await c.req.json();
   const editado = await db
     .prepare(
-      `UPDATE eventos SET nombre = ?, descripcion = ?, fecha = ?, id_image = ?, direccion = ?,
+      `UPDATE eventos SET nombre = ?, descripcion = ?, fecha = ?, imagen_link = ?, direccion = ?,
          latitud = ?, longitud = ?, tipo_actividad = ?, max_participantes = ?
        WHERE id = ? RETURNING *`
     )
     .bind(
-      b.nombre, b.descripcion ?? null, b.fecha, b.id_image,
+      b.nombre, b.descripcion ?? null, b.fecha, b.imagenLink ?? null,
       b.ubicacion.direccion ?? null, b.ubicacion.latitud, b.ubicacion.longitud,
       b.tipoActividad ?? null, b.maxParticipantes, ev!.id
     )

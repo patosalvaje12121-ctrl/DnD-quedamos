@@ -54,63 +54,63 @@ private fun dentroDe(tiempo: Duration): String = (inicioApp + tiempo).toString()
 internal val eventosFalsos: List<EventoDto> = listOf(
     EventoDto(
         1, "Partida en la biblioteca", "Sesión 0 de la nueva campaña. Traed fichas de personaje.",
-        dentroDe(2.hours + 5.minutes), 1, UbicacionDto("Biblioteca María Zambrano, Ciudad Universitaria", 40.4508, -3.7277),
+        dentroDe(2.hours + 5.minutes), "https://picsum.photos/id/1/1800/1200", UbicacionDto("Biblioteca María Zambrano, Ciudad Universitaria", 40.4508, -3.7277),
         "ROL", organizadorId = 3, maxParticipantes = 6,
     ),
     EventoDto(
         2, "One-shot de terror", "Aventura corta nivel 3. Plazas limitadas a 3 jugadores.",
-        dentroDe(1.days), 2, UbicacionDto("Parque del Oeste, Madrid", 40.4296, -3.7244),
+        dentroDe(1.days), "https://picsum.photos/id/2/1800/1200", UbicacionDto("Parque del Oeste, Madrid", 40.4296, -3.7244),
         "ROL", organizadorId = 2, maxParticipantes = 3,
     ),
     EventoDto(
         3, "Taller de pintura de minis", "Trae tus miniaturas, ponemos pinturas y pinceles.",
-        dentroDe(3.days), 3, UbicacionDto("Calle de Embajadores 35, Lavapiés", 40.4087, -3.7012),
+        dentroDe(3.days), "https://picsum.photos/id/3/1800/1200", UbicacionDto("Calle de Embajadores 35, Lavapiés", 40.4087, -3.7012),
         "WARGAME", organizadorId = 3, maxParticipantes = 10,
     ),
     EventoDto(
         4, "Campaña Curse of Strahd", "Sesión 12. Seguimos en el castillo.",
-        dentroDe(-7.days), 4, UbicacionDto("Parque del Retiro, Madrid", 40.4153, -3.6844),
+        dentroDe(-7.days), "https://picsum.photos/id/4/1800/1200", UbicacionDto("Parque del Retiro, Madrid", 40.4153, -3.6844),
         "ROL", organizadorId = 3, maxParticipantes = 5,
     ),
     EventoDto(
         5, "Noche de juegos de mesa", null,
-        dentroDe(7.days), 5, UbicacionDto(null, 40.4260, -3.7040),
+        dentroDe(7.days), "https://picsum.photos/id/5/1800/1200", UbicacionDto(null, 40.4260, -3.7040),
         "JUEGOS_DE_MESA", organizadorId = 1, maxParticipantes = 8,
     ),
     EventoDto(
         6, "Torneo de Magic", "Formato draft. Inscripción en la tienda.",
-        dentroDe(14.days), 6, UbicacionDto("Calle de Fuencarral 80, Malasaña", 40.4255, -3.7018),
+        dentroDe(14.days), "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/SI_Illustration_Base_Units_and_Constants_Colour_Full.svg/1280px-SI_Illustration_Base_Units_and_Constants_Colour_Full.svg.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail", UbicacionDto("Calle de Fuencarral 80, Malasaña", 40.4255, -3.7018),
         "TORNEO", organizadorId = 2, maxParticipantes = 32,
     ),
     EventoDto(
         7, "Convención de rol de Madrid", "Mesas abiertas, charlas y tiendas durante todo el día.",
-        dentroDe(30.days), 7, UbicacionDto("IFEMA, Madrid", 40.4637, -3.6164),
+        dentroDe(30.days), "https://picsum.photos/id/7/1800/1200", UbicacionDto("IFEMA, Madrid", 40.4637, -3.6164),
         "CONVENCION", organizadorId = 3, maxParticipantes = 500,
     ),
     EventoDto(
         8, "Tarde de Catan", "Partida amistosa con expansión.",
-        dentroDe(-1.days), 8, UbicacionDto("Plaza del Dos de Mayo, Madrid", 40.4270, -3.7038),
+        dentroDe(-1.days), "https://picsum.photos/id/8/1800/1200", UbicacionDto("Plaza del Dos de Mayo, Madrid", 40.4270, -3.7038),
         "JUEGOS_DE_MESA", organizadorId = 1, maxParticipantes = 4,
     ),
     EventoDto(
         9, "Partida rápida de rol", "Empieza enseguida, ¡no llegues tarde!",
-        dentroDe(5.minutes), 9, UbicacionDto("Plaza de España, Madrid", 40.4233, -3.7122),
+        dentroDe(5.minutes), "https://picsum.photos/id/9/1800/1200", UbicacionDto("Plaza de España, Madrid", 40.4233, -3.7122),
         "ROL", organizadorId = 2, maxParticipantes = 5,
     ),
     EventoDto(
         10, "Draft de Magic", "Draft entre amigos.",
-        dentroDe(-15.days), 10, UbicacionDto("Calle de Fuencarral 80, Malasaña", 40.4255, -3.7018),
+        dentroDe(-15.days), "https://picsum.photos/id/10/1800/1200", UbicacionDto("Calle de Fuencarral 80, Malasaña", 40.4255, -3.7018),
         "CARTAS", organizadorId = 2, maxParticipantes = 8,
     ),
     EventoDto(
         11, "Mazmorra en una tarde", "Una mazmorra corta de nivel 1.",
-        dentroDe(-20.days), 11, UbicacionDto("Parque del Oeste, Madrid", 40.4296, -3.7244),
+        dentroDe(-20.days), "https://picsum.photos/id/11/1800/1200", UbicacionDto("Parque del Oeste, Madrid", 40.4296, -3.7244),
         "ROL", organizadorId = 3, maxParticipantes = 4,
     ),
 ) + List(6) { i ->
     EventoDto(
         12 + i, "La campaña de Marco, sesión ${6 - i}", "Partida semanal.",
-        dentroDe(-(10 + 7 * i).days), 12 + i, UbicacionDto("Calle de Embajadores 35, Lavapiés", 40.4087, -3.7012),
+        dentroDe(-(10 + 7 * i).days), "https://picsum.photos/id/${12 + i}/1800/1200", UbicacionDto("Calle de Embajadores 35, Lavapiés", 40.4087, -3.7012),
         "ROL", organizadorId = 1, maxParticipantes = 5,
     )
 }

@@ -14,6 +14,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlin.time.ExperimentalTime
 
+data class FormularioEventoUiState(
+    val listo: Boolean = false,        // false mientras se carga el evento a editar
+    val original: DataEvento? = null,  // evento que se edita (null = crear uno nuevo)
+    val error: String? = null,
+)
+
+/** Textos tal cual los escribe el usuario en el formulario. */
+data class CamposEvento(
+    val nombre: String,
+    val descripcion: String,
+    val tipo: TipoActividad,
+    val fecha: String,       // "dd/MM/yyyy"
+    val hora: String,        // "HH:mm"
+    val direccion: String,
+    val latitud: String,
+    val longitud: String,
+    val plazas: String,
+    val imagenLink: String,
+)
+
 /**
  * Formulario para crear o editar un evento.
  * eventoId = -1 -> crear. Otro valor -> editar ese evento.
@@ -72,7 +92,7 @@ class FormularioEventoViewModel(
                         nombre = campos.nombre,
                         descripcion = campos.descripcion,
                         fecha = fecha!!,
-                        id_image = 0,
+                        imagenLink = campos.imagenLink,
                         ubicacion = ubicacion,
                         tipoActividad = campos.tipo,
                         organizadorId = 0,
@@ -86,6 +106,7 @@ class FormularioEventoViewModel(
                         nombre = campos.nombre,
                         descripcion = campos.descripcion,
                         fecha = fecha!!,
+                        imagenLink = campos.imagenLink,
                         ubicacion = ubicacion,
                         tipoActividad = campos.tipo,
                         maxParticipantes = plazas!!,
