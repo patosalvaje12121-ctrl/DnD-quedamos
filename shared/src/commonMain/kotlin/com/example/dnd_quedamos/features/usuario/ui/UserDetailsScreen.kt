@@ -1,9 +1,15 @@
 package com.example.dnd_quedamos.features.usuario.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalFlexBoxApi
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexDirection
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
@@ -13,7 +19,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShapeDefaults
@@ -29,6 +38,7 @@ import com.example.dnd_quedamos.features.insignia.ui.BannerInsignias
 import com.example.dnd_quedamos.features.insignia.ui.InsigniasDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.modifier.modifierLocalProvider
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -42,6 +52,9 @@ import com.example.dnd_quedamos.core.ui.componentes.AccionBoton
 import com.example.dnd_quedamos.core.ui.componentes.DndBoton
 import com.example.dnd_quedamos.core.ui.componentes.SeparatorOr
 import com.example.dnd_quedamos.core.ui.theme.DndColores
+import com.example.dnd_quedamos.resources.Res
+import com.example.dnd_quedamos.resources.app_logo
+import org.jetbrains.compose.resources.painterResource
 import org.maplibre.compose.expressions.value.TextUnitValue
 
 @Composable
@@ -89,57 +102,70 @@ fun UserDetailsScreen(
 /** Si el perfil mostrado es el propio, el flag viene de la sesión; si no, del perfil ajeno. */
 private fun ViewUserUiState.esAdminDelPerfil(): Boolean =
     (if (esPerfilPropio) esAdmin else esAdminPerfil) == true
-
 @Composable
 private fun AccesoUsuario(
     onRegistrarse: (() -> Unit)?,
     onIniciarSesion: (() -> Unit)?,
 ) {
-    DndPanel(
-        modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column (
-            Modifier.weight(1.1f)
+    val bienvenida: @Composable (Modifier) -> Unit = { modifier ->
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Image(
+                painter = painterResource(Res.drawable.app_logo),
+                contentDescription = null, // the title already names the app
+                modifier = Modifier.height(120.dp),
+                contentScale = ContentScale.Fit,
+            )
             Text(
                 text = "Bienvenido a DnD Quedamos",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1.4f)
             )
-
             Text(
-                "Powered by SalDK S.A."
-            )
-
-            Text(
-                "TODO: Logo"
+                text = "Powered by SalDK S.A.",
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
-
-
-        AccionBoton(
-            texto = "Iniciar sesión",
-            onClick = onIniciarSesion,
-            modifier = Modifier.fillMaxWidth(),
-            skin = DndSkins.Botones.secundario,
-        )
-
-        SeparatorOr();
-
-        AccionBoton(
-            texto = "Registrarse",
-            onClick = onRegistrarse,
-            modifier = Modifier.fillMaxWidth().paddingFromBaseline(bottom = 150.dp),
-            skin = DndSkins.Botones.secundario,
-        )
     }
+
+    val acciones: @Composable (Modifier) -> Unit = { modifier ->
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            AccionBoton(
+                texto = "Iniciar sesión",
+                onClick = onIniciarSesion,
+                modifier = Modifier.fillMaxWidth(0.8f),
+                skin = DndSkins.Botones.secundario,
+            )
+            SeparatorOr()
+            AccionBoton(
+                texto = "Registrarse",
+                onClick = onRegistrarse,
+                modifier = Modifier.fillMaxWidth(0.8f),
+                skin = DndSkins.Botones.secundario,
+            )
+        }
+    }
+
+
+    DndPanel(
+        modifier = Modifier.fillMaxSize(0.9f),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+
+        bienvenida(Modifier.fillMaxWidth().weight(1f))
+        acciones(Modifier.fillMaxWidth().weight(0.45f))
+
+    }
+
 }
 
 @Composable
@@ -159,8 +185,61 @@ private fun CartaUsuario(
         InsigniasDialog(insignias = insignias, onCerrar = { verInsignias = false })
     }
 
-    Column (
-        modifier = Modifier.padding(24.dp)
+    val identidad: @Composable (Modifier) -> Unit = { modifier ->
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AvatarUsuario(imagenId = imagenId)
+
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = false) // long names wrap
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = nombre,
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                if (esAdminPerfil) {
+                    Text(
+                        text = "Administrador",
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+        }
+    }
+
+    val detalles: @Composable (Modifier) -> Unit = { modifier ->
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (descripcion.isNotBlank()) {
+                Text(
+                    text = descripcion,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            DndBoton(
+                onClick = onMensage,
+                skin = DndSkins.Botones.texto,
+            ) {
+                Text(text = "Mensaje \uD83D\uDCAC")
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp)
     ) {
         if (esPerfilPropio) {
             AccionBoton(
@@ -170,72 +249,44 @@ private fun CartaUsuario(
                 skin = DndSkins.Botones.texto,
             )
         }
-        Column( modifier = Modifier.fillMaxSize(0.95f)) {
+
+        // Measured outside DndPanel, so it still works if the panel uses intrinsic sizes
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val enFila = maxWidth >= 600.dp
+
             DndPanel(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.35f),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                // TODO: imagen de usuario (avatar)
-                Row ( modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                    Column {
-                        Row (horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                            AvatarUsuario(imagenId = imagenId)
-
-                            Column (modifier = Modifier.padding(32.dp)) {
-                                Text(
-                                    text = nombre,
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center,
-                                )
-
-                                if (esAdminPerfil) {
-                                    Text(
-                                        text = "Administrador",
-                                        style = MaterialTheme.typography.labelLarge,
-                                    )
-                                }
-                            }
-                        }
+                if (enFila) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        identidad(Modifier.weight(1f))
+                        detalles(Modifier.weight(1f))
                     }
-
-                    Column (horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.SpaceBetween) {
-                        if (descripcion.isNotBlank()) {
-                            Spacer(modifier = Modifier.padding(16.dp))
-                            Text(
-                                text = descripcion,
-                                style = MaterialTheme.typography.bodyMedium,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-
-                        DndBoton(
-                            onClick = onMensage,
-                            skin = DndSkins.Botones.texto,
-                        ) {
-                            Text(text = "Mensage \uD83D\uDCAC")
-                        }
-                    }
+                } else {
+                    identidad(Modifier.fillMaxWidth())
+                    detalles(Modifier.fillMaxWidth())
                 }
             }
+        }
 
-            BannerInsignias(
-                insignias = insignias,
-                onClick = { verInsignias = true },
-                modifier = Modifier.padding(vertical = 8.dp),
-            )
+        BannerInsignias(
+            insignias = insignias,
+            onClick = { verInsignias = true },
+            modifier = Modifier.padding(vertical = 8.dp),
+        )
 
-            if (esPerfilPropio) {
-
-                DndBoton(
-                    onClick = onCerrarSesion,
-                    modifier = Modifier.height(IntrinsicSize.Min),
-                    skin = DndSkins.Botones.principal_fino,
-                ) {
-                    Text("Cerrar sesión")
-                }
+        if (esPerfilPropio) {
+            DndBoton(
+                onClick = onCerrarSesion,
+                modifier = Modifier.height(IntrinsicSize.Min).width(IntrinsicSize.Min).align(Alignment.End),
+                skin = DndSkins.Botones.principal_fino,
+            ) {
+                Text("Cerrar sesión")
             }
         }
     }

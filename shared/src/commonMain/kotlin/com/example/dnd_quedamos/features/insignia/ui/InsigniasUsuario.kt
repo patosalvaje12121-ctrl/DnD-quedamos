@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.dnd_quedamos.core.ui.componentes.DndPanel
+import com.example.dnd_quedamos.core.ui.skins.DndSkins
 import com.example.dnd_quedamos.features.insignia.domain.model.Insignia
 import com.example.dnd_quedamos.resources.Res
 import com.example.dnd_quedamos.resources.*
@@ -65,8 +66,9 @@ fun BannerInsignias(
     modifier: Modifier = Modifier,
 ) {
     // IntrinsicSize.Min: sin él, el fondo (Modifier.paint) estira el panel a todo el alto disponible
-    DndPanel(modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min), onClick = onClick) {
+    DndPanel(skin = DndSkins.filaPanel, modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min), onClick = onClick) {
         Row(
+            modifier = Modifier.padding(6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

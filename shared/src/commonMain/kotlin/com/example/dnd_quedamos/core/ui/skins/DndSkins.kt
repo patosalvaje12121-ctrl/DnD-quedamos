@@ -60,7 +60,7 @@ object DndSkins {
     // Se adaptan al contenedor
     val panelFilaChat = Fondo.NineSlice(
         res = Textures.panelOuter,
-        corte = Corte.px(izq = 30, arriba = 30, der = 30, abajo = 40, ancho = 994, alto = 266),
+        corte = Corte.px(izq = 30, arriba = 30, der = 30, abajo = 30, ancho = 994, alto = 266),
         anchoDiseno = 512.dp,
     )
 

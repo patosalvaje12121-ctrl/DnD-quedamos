@@ -68,6 +68,7 @@ import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Button
@@ -76,10 +77,12 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.material3.Scaffold
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.dnd_quedamos.core.ui.componentes.DndPanel
+import com.example.dnd_quedamos.core.ui.componentes.DndTopBar
 import com.example.dnd_quedamos.core.ui.theme.DndColores
 import com.example.dnd_quedamos.features.evento.domain.model.TipoActividad
 
@@ -117,89 +120,98 @@ fun HomeEventViewRoot(
     val bgImage = imageResource(DndSkins.fondoMosaico)
     val gridState = rememberLazyStaggeredGridState()
 
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .drawBehind
-            {
-                drawRect(
-                    color = Color(DndColores.surface.value),
-                    topLeft = Offset.Zero,
-                    size = Size(size.width, size.height),
-                )
-            }
-    ) {
-        val widthPx = constraints.maxWidth.toFloat()
-        val scale = widthPx / bgImage.width
 
-        val tileBrush = remember(bgImage, widthPx) {
-            ShaderBrush(
-                ImageShader(
-                    image = bgImage,
-                    tileModeX = TileMode.Clamp,
-                    tileModeY = TileMode.Repeated,
-                )
-            ).apply {
-                transform = Matrix().apply { scale(scale, scale) }
-            }
-        }
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            DndTopBar()
+        },
+    ) { padding ->
 
-        val tileHeightPx = bgImage.height * scale
-
-        val scrollOffset by remember {
-            derivedStateOf {
-                val info = gridState.layoutInfo
-                val first = info.visibleItemsInfo.firstOrNull() ?: return@derivedStateOf 0f
-                val avgHeight = if (info.visibleItemsInfo.isNotEmpty()) {
-                    info.visibleItemsInfo.sumOf { it.size.height }.toFloat() /
-                            info.visibleItemsInfo.size
-                } else 0f
-                first.index * avgHeight - first.offset.y
-            }
-        }
-
-        LazyVerticalStaggeredGrid(
-            columns = StaggeredGridCells.Adaptive(minSize = 448.dp),
-            state = gridState,
-            modifier = Modifier
+        BoxWithConstraints(
+            modifier = modifier
                 .fillMaxSize()
-                .drawBehind {
-                    val dy = scrollOffset.mod(tileHeightPx)
-                    translate(top = (-dy)) {
-                        drawRect(
-                            brush = tileBrush,
-                            topLeft = Offset.Zero,
-                            size = Size(size.width, size.height + tileHeightPx),
-                        )
-                    }
-                },
-            contentPadding = PaddingValues(16.dp),
-            verticalItemSpacing = 12.dp
+                .drawBehind
+                {
+                    drawRect(
+                        color = Color(DndColores.surface.value),
+                        topLeft = Offset.Zero,
+                        size = Size(size.width, size.height),
+                    )
+                }
         ) {
-            // Botón para abrir los filtros
-            item(span = StaggeredGridItemSpan.FullLine) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    Button(
-                        onClick = { mostrarFiltro = true }
+            val widthPx = constraints.maxWidth.toFloat()
+            val scale = widthPx / bgImage.width
+
+            val tileBrush = remember(bgImage, widthPx) {
+                ShaderBrush(
+                    ImageShader(
+                        image = bgImage,
+                        tileModeX = TileMode.Clamp,
+                        tileModeY = TileMode.Repeated,
+                    )
+                ).apply {
+                    transform = Matrix().apply { scale(scale, scale) }
+                }
+            }
+
+            val tileHeightPx = bgImage.height * scale
+
+            val scrollOffset by remember {
+                derivedStateOf {
+                    val info = gridState.layoutInfo
+                    val first = info.visibleItemsInfo.firstOrNull() ?: return@derivedStateOf 0f
+                    val avgHeight = if (info.visibleItemsInfo.isNotEmpty()) {
+                        info.visibleItemsInfo.sumOf { it.size.height }.toFloat() /
+                                info.visibleItemsInfo.size
+                    } else 0f
+                    first.index * avgHeight - first.offset.y
+                }
+            }
+
+            LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Adaptive(minSize = 448.dp),
+                state = gridState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawBehind {
+                        val dy = scrollOffset.mod(tileHeightPx)
+                        translate(top = (-dy)) {
+                            drawRect(
+                                brush = tileBrush,
+                                topLeft = Offset.Zero,
+                                size = Size(size.width, size.height + tileHeightPx),
+                            )
+                        }
+                    },
+                contentPadding = PaddingValues(16.dp),
+                verticalItemSpacing = 12.dp
+            ) {
+                // Botón para abrir los filtros
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
                     ) {
-                        Text("Filtros")
+                        Button(
+                            onClick = { mostrarFiltro = true }
+                        ) {
+                            Text("Filtros")
+                        }
                     }
                 }
-            }
-            // Mensaje si no hay resultados
-            if (uiState.dataEventos.isEmpty()) {
-                item(span = StaggeredGridItemSpan.FullLine) {
-                    Text("No hay eventos disponibles")
+                // Mensaje si no hay resultados
+                if (uiState.dataEventos.isEmpty()) {
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        Text("No hay eventos disponibles")
+                    }
                 }
-            }
-            items(
-                items = uiState.dataEventos,
-                key = { it.id },
-            ) { evento ->
-                EventoCard(evento = evento, onAbrirDesc = onAbrirDesc, onAbrirChat = onAbrirChat)
+                items(
+                    items = uiState.dataEventos,
+                    key = { it.id },
+                ) { evento ->
+                    EventoCard(evento = evento, onAbrirDesc = onAbrirDesc, onAbrirChat = onAbrirChat)
+                }
             }
         }
     }
