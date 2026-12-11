@@ -1,8 +1,10 @@
 package com.example.dnd_quedamos.features.usuario.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
@@ -13,7 +15,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShapeDefaults
@@ -29,6 +33,7 @@ import com.example.dnd_quedamos.features.insignia.ui.BannerInsignias
 import com.example.dnd_quedamos.features.insignia.ui.InsigniasDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.modifier.modifierLocalProvider
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -42,6 +47,9 @@ import com.example.dnd_quedamos.core.ui.componentes.AccionBoton
 import com.example.dnd_quedamos.core.ui.componentes.DndBoton
 import com.example.dnd_quedamos.core.ui.componentes.SeparatorOr
 import com.example.dnd_quedamos.core.ui.theme.DndColores
+import com.example.dnd_quedamos.resources.Res
+import com.example.dnd_quedamos.resources.app_logo
+import org.jetbrains.compose.resources.painterResource
 import org.maplibre.compose.expressions.value.TextUnitValue
 
 @Composable
@@ -272,25 +280,24 @@ private fun CartaUsuario(
         )
 
 
-            if (esPerfilPropio) {
+        if (esPerfilPropio) {
 
-                DndBoton(
-                    onClick = onOpenHistorial,
-                    modifier = Modifier.height(IntrinsicSize.Min),
-                    skin = DndSkins.Botones.principal_fino,
-                ) {
-                    Text("Historial de eventos")
-                }
+            DndBoton(
+                onClick = onOpenHistorial,
+                modifier = Modifier.height(IntrinsicSize.Min),
+                skin = DndSkins.Botones.principal_fino,
+            ) {
+                Text("Historial de eventos")
+            }
 
-                Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-                DndBoton(
-                    onClick = onCerrarSesion,
-                    modifier = Modifier.height(IntrinsicSize.Min),
-                    skin = DndSkins.Botones.principal_fino,
-                ) {
-                    Text("Cerrar sesión")
-                }
+            DndBoton(
+                onClick = onCerrarSesion,
+                modifier = Modifier.height(IntrinsicSize.Min),
+                skin = DndSkins.Botones.principal_fino,
+            ) {
+                Text("Cerrar sesión")
             }
         }
     }
