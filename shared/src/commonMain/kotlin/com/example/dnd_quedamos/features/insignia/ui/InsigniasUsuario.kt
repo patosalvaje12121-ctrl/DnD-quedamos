@@ -35,12 +35,12 @@ import org.jetbrains.compose.resources.painterResource
 
 // TODO: imágenes provisionales (las de perfil) hasta tener el arte de cada insignia
 val imagenesInsignia: Map<Insignia, DrawableResource> = mapOf(
-    Insignia.PRIMERA_PARTIDA to Res.drawable.icono_perfil_1,
-    Insignia.AVENTURERO to Res.drawable.icono_perfil_2,
-    Insignia.VETERANO to Res.drawable.icono_perfil_3,
-    Insignia.MASTER to Res.drawable.icono_perfil_4,
-    Insignia.GRAN_MASTER to Res.drawable.icono_perfil_5,
-    Insignia.EXPLORADOR to Res.drawable.icono_perfil_6,
+    Insignia.PRIMERA_PARTIDA to Res.drawable.icono_insignia_5,
+    Insignia.AVENTURERO to Res.drawable.icono_insignia_2,
+    Insignia.VETERANO to Res.drawable.icono_insignia_4,
+    Insignia.MASTER to Res.drawable.icono_insignia_1,
+    Insignia.GRAN_MASTER to Res.drawable.icono_insignia_6,
+    Insignia.EXPLORADOR to Res.drawable.icono_insignia_7,
 )
 
 @Composable
