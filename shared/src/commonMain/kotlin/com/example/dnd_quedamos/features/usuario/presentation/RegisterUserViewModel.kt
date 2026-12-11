@@ -11,17 +11,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class RegisterUserUiState(
-    val nombre: String = "", val descripcion: String = "", val password: String = "", val repetirPassword: String = "",
-    val guardando: Boolean = false, val completado: Boolean = false, val error: String? = null
-)
-sealed interface RegisterUserAction {
-    data class CambiarNombre(val valor: String): RegisterUserAction
-    data class CambiarDescripcion(val valor: String): RegisterUserAction
-    data class CambiarPassword(val valor: String): RegisterUserAction
-    data class CambiarRepetirPassword(val valor: String): RegisterUserAction
-    data object Registrar: RegisterUserAction
-}
 class RegisterUserViewModel(private val useCase: RegisterUserUseCase): ViewModel() {
     private val _uiState = MutableStateFlow(RegisterUserUiState())
     val uiState = _uiState.asStateFlow()

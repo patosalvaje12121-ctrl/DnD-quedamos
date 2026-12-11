@@ -12,22 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class EditUserUiState(
-    val nombre: String = "",
-    val descripcion: String = "",
-    val imagenId: Int = 0,
-    val guardando: Boolean = false,
-    val guardado: Boolean = false,
-    val error: String? = null
-)
-
-sealed interface EditUserAction {
-    data class CambiarNombre(val valor: String): EditUserAction
-    data class CambiarDescripcion(val valor: String): EditUserAction
-    data class CambiarImagen(val imagenId: Int): EditUserAction
-    data object Guardar: EditUserAction
-}
-
 class EditUserViewModel(private val editUserUseCase: EditUserUseCase): ViewModel() {
     private val _uiState = MutableStateFlow(EditUserUiState())
     val uiState = _uiState.asStateFlow()

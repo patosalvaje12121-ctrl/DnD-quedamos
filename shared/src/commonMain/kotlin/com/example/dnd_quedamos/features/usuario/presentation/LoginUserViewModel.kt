@@ -11,15 +11,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class LoginUserUiState(
-    val nombre: String = "", val password: String = "", val loading: Boolean = false,
-    val completado: Boolean = false, val error: String? = null
-)
-sealed interface LoginUserAction {
-    data class CambiarNombre(val valor: String): LoginUserAction
-    data class CambiarPassword(val valor: String): LoginUserAction
-    data object IniciarSesion: LoginUserAction
-}
 class LoginUserViewModel(private val useCase: LoginUserUseCase): ViewModel() {
     private val _uiState = MutableStateFlow(LoginUserUiState())
     val uiState = _uiState.asStateFlow()
