@@ -172,11 +172,13 @@ fun Formulario(
     var latitud by remember { mutableStateOf(original?.ubicacion?.latitud) }
     var longitud by remember { mutableStateOf(original?.ubicacion?.longitud) }
     var plazas by remember { mutableStateOf(original?.maxParticipantes?.toString() ?: "") }
+    var imagenLink by remember { mutableStateOf(original?.imagenLink ?: "") }
 
     Text(titulo)
 
     OutlinedTextField(nombre, { nombre = it }, label = { Text("Nombre") }, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(descripcion, { descripcion = it }, label = { Text("Descripción") }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(imagenLink, { imagenLink = it }, label = { Text("Link de la imagen (opcional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
 
     Text("Tipo:")
     Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -332,7 +334,8 @@ fun Formulario(
                     direccion,
                     latitud.toString(),
                     longitud.toString(),
-                    plazas
+                    plazas,
+                    imagenLink,
                 )
             )
                   },

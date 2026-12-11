@@ -270,7 +270,7 @@ private fun EventoCard(
     }
 
     // Aspect ratio of the loaded photo; only used inside the card, never to size it
-    var ratioImagen by remember(evento.id) { mutableStateOf(1f) }
+    var ratioImagen by remember(evento.imagenLink) { mutableStateOf(1f) }
 
     Card(
         modifier = Modifier
@@ -326,21 +326,23 @@ private fun EventoCard(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(LocalPlatformContext.current)
-                            .data("https://picsum.photos/id/${evento.id_image}/1800/1200")
-                            .crossfade(true)
-                            .build(),
-                        contentDescription = "Imagen de Evento",
-                        contentScale = ContentScale.Fit,
-                        onSuccess = { estado ->
-                            val s = estado.painter.intrinsicSize
-                            if (s.isSpecified && s.height > 0f) ratioImagen = s.width / s.height
-                        },
-                        modifier = Modifier
-                            .aspectRatio(ratioImagen)   // largest size with the photo's own ratio that fits
-                            .clip(RoundedCornerShape(2.dp)),
-                    )
+                    if (evento.imagenLink.isNotEmpty()) {
+                        AsyncImage(
+                            model = ImageRequest.Builder(LocalPlatformContext.current)
+                                .data(evento.imagenLink)
+                                .crossfade(true)
+                                .build(),
+                            contentDescription = "Imagen de Evento",
+                            contentScale = ContentScale.Fit,
+                            onSuccess = { estado ->
+                                val s = estado.painter.intrinsicSize
+                                if (s.isSpecified && s.height > 0f) ratioImagen = s.width / s.height
+                            },
+                            modifier = Modifier
+                                .aspectRatio(ratioImagen)   // largest size with the photo's own ratio that fits
+                                .clip(RoundedCornerShape(2.dp)),
+                        )
+                    }
                 }
 
                 Row(modifier = Modifier.fillMaxWidth().align(Alignment.End), horizontalArrangement = Arrangement.End) {

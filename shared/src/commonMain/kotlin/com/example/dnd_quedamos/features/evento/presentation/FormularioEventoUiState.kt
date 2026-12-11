@@ -20,4 +20,5 @@ data class CamposEvento(
     val latitud: String,
     val longitud: String,
     val plazas: String,
+    val imagenLink: String,
 )

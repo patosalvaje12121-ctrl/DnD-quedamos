@@ -15,7 +15,7 @@ import kotlinx.serialization.Serializable
  *   "nombre": "Partida en la biblioteca",
  *   "descripcion": "Sesión 0",
  *   "fecha": "2026-11-20T17:00:00Z",
- *   "id_image": 2
+ *   "imagenLink": "https://picsum.photos/id/2/1800/1200",
  *   "ubicacion": { "direccion": "Biblioteca María Zambrano", "latitud": 40.4508, "longitud": -3.7277 },
  *   "tipoActividad": "ROL",
  *   "organizadorId": 3,
@@ -41,8 +41,8 @@ data class EventoDto(
     @SerialName("fecha")
     val fecha: String,
 
-    @SerialName("id_image")
-    val id_image: Int,
+    @SerialName("imagenLink")
+    val imagenLink: String? = null,
 
     @SerialName("ubicacion")
     val ubicacion: UbicacionDto,

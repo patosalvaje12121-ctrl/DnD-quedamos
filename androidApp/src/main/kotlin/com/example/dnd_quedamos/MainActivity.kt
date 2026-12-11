@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.window.layout.WindowMetricsCalculator
 import com.example.dnd_quedamos.features.NFC.ui.NfcIntentHolder
 import com.example.dnd_quedamos.notifications.EXTRA_TO_SCREEN
 import com.example.dnd_quedamos.notifications.NotificationScheduler
