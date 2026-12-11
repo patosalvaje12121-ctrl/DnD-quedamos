@@ -44,6 +44,7 @@ fun PantallaViewEvent(
     onAbrirChat: () -> Unit,
     onEditar: () -> Unit,
     showBack: Boolean = true,
+    abrirVistaNfc: (Int)-> Unit,
     viewModel: DetalleEventoViewModel = koinViewModel { parametersOf(eventoId) },
 ) {
     LaunchedEffect(Unit) { viewModel.cargar() }
