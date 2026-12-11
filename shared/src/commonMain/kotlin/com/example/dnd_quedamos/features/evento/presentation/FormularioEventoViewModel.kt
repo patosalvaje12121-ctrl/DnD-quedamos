@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.dnd_quedamos.features.evento.domain.model.DataEvento
 import com.example.dnd_quedamos.features.evento.domain.model.DataUbicacion
-import com.example.dnd_quedamos.features.evento.domain.model.TipoActividad
 import com.example.dnd_quedamos.features.evento.domain.usecase.ManagerEventoUseCase
 import com.example.dnd_quedamos.features.evento.ui.errorFechaHora
 import com.example.dnd_quedamos.features.evento.ui.leerFecha
@@ -14,25 +13,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlin.time.ExperimentalTime
-
-data class FormularioEventoUiState(
-    val listo: Boolean = false,        // false mientras se carga el evento a editar
-    val original: DataEvento? = null,  // evento que se edita (null = crear uno nuevo)
-    val error: String? = null,
-)
-
-/** Textos tal cual los escribe el usuario en el formulario. */
-data class CamposEvento(
-    val nombre: String,
-    val descripcion: String,
-    val tipo: TipoActividad,
-    val fecha: String,       // "dd/MM/yyyy"
-    val hora: String,        // "HH:mm"
-    val direccion: String,
-    val latitud: String,
-    val longitud: String,
-    val plazas: String,
-)
 
 /**
  * Formulario para crear o editar un evento.

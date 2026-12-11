@@ -22,15 +22,6 @@ import kotlin.math.sqrt
 import kotlin.time.ExperimentalTime
 import com.example.dnd_quedamos.core.session.CurrentUserProvider
 
-data class EventoUiState(
-    val dataEventos: List<DataEvento>,
-    val nombreFiltro: String = "",
-    val tipoFiltro: TipoActividad? = null,
-    val minimoPlazas: Int = 0,
-    val fechaMasCercana: Boolean = false,
-    val soloApuntados: Boolean = false
-)
-
 class EventoViewModel(
     private val managerEventoUseCase: ManagerEventoUseCase,
     private val currentUserProvider: CurrentUserProvider

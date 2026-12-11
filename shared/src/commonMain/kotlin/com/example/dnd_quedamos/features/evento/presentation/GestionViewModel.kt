@@ -2,17 +2,11 @@ package com.example.dnd_quedamos.features.evento.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.dnd_quedamos.features.evento.domain.model.DataEvento
 import com.example.dnd_quedamos.features.evento.domain.usecase.ManagerEventoUseCase
 import com.example.dnd_quedamos.features.usuario.domain.usecase.UserPermissionsUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-
-data class GestionUiState(
-    val eventos: List<DataEvento> = emptyList(),
-    val error: String? = null,
-)
 
 /** Pantalla Gestión: eventos que el usuario puede editar y borrar. */
 class GestionViewModel(
