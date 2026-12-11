@@ -27,6 +27,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -67,6 +68,7 @@ import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
@@ -77,12 +79,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.dnd_quedamos.core.ui.componentes.DndPanel
+import com.example.dnd_quedamos.core.ui.componentes.DndTopBar
 import com.example.dnd_quedamos.core.ui.theme.DndColores
 import com.example.dnd_quedamos.features.evento.domain.model.TipoActividad
 
@@ -121,125 +124,134 @@ fun HomeEventViewRoot(
     val bgImage = imageResource(DndSkins.fondoMosaico)
     val gridState = rememberLazyStaggeredGridState()
 
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .drawBehind
-            {
-                drawRect(
-                    color = Color(DndColores.surface.value),
-                    topLeft = Offset.Zero,
-                    size = Size(size.width, size.height),
-                )
-            }
-    ) {
-        val widthPx = constraints.maxWidth.toFloat()
-        val scale = widthPx / bgImage.width
 
-        val tileBrush = remember(bgImage, widthPx) {
-            ShaderBrush(
-                ImageShader(
-                    image = bgImage,
-                    tileModeX = TileMode.Clamp,
-                    tileModeY = TileMode.Repeated,
-                )
-            ).apply {
-                transform = Matrix().apply { scale(scale, scale) }
-            }
-        }
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            DndTopBar()
+        },
+    ) { padding ->
 
-        val tileHeightPx = bgImage.height * scale
-
-        val scrollOffset by remember {
-            derivedStateOf {
-                val info = gridState.layoutInfo
-                val first = info.visibleItemsInfo.firstOrNull() ?: return@derivedStateOf 0f
-                val avgHeight = if (info.visibleItemsInfo.isNotEmpty()) {
-                    info.visibleItemsInfo.sumOf { it.size.height }.toFloat() /
-                            info.visibleItemsInfo.size
-                } else 0f
-                first.index * avgHeight - first.offset.y
-            }
-        }
-
-        LazyVerticalStaggeredGrid(
-            columns = StaggeredGridCells.Adaptive(minSize = 448.dp),
-            state = gridState,
-            modifier = Modifier
+        BoxWithConstraints(
+            modifier = modifier
                 .fillMaxSize()
-                .drawBehind {
-                    val dy = scrollOffset.mod(tileHeightPx)
-                    translate(top = (-dy)) {
-                        drawRect(
-                            brush = tileBrush,
-                            topLeft = Offset.Zero,
-                            size = Size(size.width, size.height + tileHeightPx),
-                        )
-                    }
-                },
-            contentPadding = PaddingValues(16.dp),
-            verticalItemSpacing = 12.dp
-        ) {
-
-            if (historial) {
-                item(span = StaggeredGridItemSpan.FullLine) {
-                    Column {
-                        TextButton(onClick = onVolver) {
-                            Text("← Volver al perfil")
-                        }
-
-                        Text(
-                            text = "Historial de eventos",
-                            style = MaterialTheme.typography.headlineSmall
-                        )
-                    }
+                .drawBehind
+                {
+                    drawRect(
+                        color = Color(DndColores.surface.value),
+                        topLeft = Offset.Zero,
+                        size = Size(size.width, size.height),
+                    )
                 }
-            } else {
-                // Botón para abrir los filtros + checkbox solo mostrar eventos a los que estas inscrito
-                item(span = StaggeredGridItemSpan.FullLine) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            modifier = Modifier.toggleable(
-                                value = uiState.soloApuntados,
-                                role = Role.Checkbox,
-                                onValueChange = {
-                                    viewModel.cambiarSoloApuntados(it)
-                                }
+        ) {
+            val widthPx = constraints.maxWidth.toFloat()
+            val scale = widthPx / bgImage.width
+
+            val tileBrush = remember(bgImage, widthPx) {
+                ShaderBrush(
+                    ImageShader(
+                        image = bgImage,
+                        tileModeX = TileMode.Clamp,
+                        tileModeY = TileMode.Repeated,
+                    )
+                ).apply {
+                    transform = Matrix().apply { scale(scale, scale) }
+                }
+            }
+
+            val tileHeightPx = bgImage.height * scale
+
+            val scrollOffset by remember {
+                derivedStateOf {
+                    val info = gridState.layoutInfo
+                    val first = info.visibleItemsInfo.firstOrNull() ?: return@derivedStateOf 0f
+                    val avgHeight = if (info.visibleItemsInfo.isNotEmpty()) {
+                        info.visibleItemsInfo.sumOf { it.size.height }.toFloat() /
+                                info.visibleItemsInfo.size
+                    } else 0f
+                    first.index * avgHeight - first.offset.y
+                }
+            }
+
+            LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Adaptive(minSize = 448.dp),
+                state = gridState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawBehind {
+                        val dy = scrollOffset.mod(tileHeightPx)
+                        translate(top = (-dy)) {
+                            drawRect(
+                                brush = tileBrush,
+                                topLeft = Offset.Zero,
+                                size = Size(size.width, size.height + tileHeightPx),
                             )
-                                .padding(horizontal = 12.dp)
-                                .heightIn(min = 48.dp),
+                        }
+                    },
+                contentPadding = PaddingValues(16.dp),
+                verticalItemSpacing = 12.dp
+            ) {
+
+                if (historial) {
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        Column {
+                            TextButton(onClick = onVolver) {
+                                Text("← Volver al perfil")
+                            }
+
+                            Text(
+                                text = "Historial de eventos",
+                                style = MaterialTheme.typography.headlineSmall
+                            )
+                        }
+                    }
+                } else {
+                    // Botón para abrir los filtros + checkbox solo mostrar eventos a los que estas inscrito
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Checkbox(
-                                checked = uiState.soloApuntados,
-                                onCheckedChange = null
-                            )
+                            Row(
+                                modifier = Modifier.toggleable(
+                                    value = uiState.soloApuntados,
+                                    role = Role.Checkbox,
+                                    onValueChange = {
+                                        viewModel.cambiarSoloApuntados(it)
+                                    }
+                                )
+                                    .padding(horizontal = 12.dp)
+                                    .heightIn(min = 48.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(
+                                    checked = uiState.soloApuntados,
+                                    onCheckedChange = null
+                                )
 
-                            Text(" Solo inscrito")
-                        }
-                        Button(
-                            onClick = { mostrarFiltro = true }
-                        ) {
-                            Text("Filtros")
+                                Text(" Solo inscrito")
+                            }
+                            Button(
+                                onClick = { mostrarFiltro = true }
+                            ) {
+                                Text("Filtros")
+                            }
                         }
                     }
                 }
-            }
-            // Mensaje si no hay resultados
-            if (uiState.dataEventos.isEmpty()) {
-                item(span = StaggeredGridItemSpan.FullLine) {
-                    Text("No hay eventos disponibles")
+                // Mensaje si no hay resultados
+                if (uiState.dataEventos.isEmpty()) {
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        Text("No hay eventos disponibles")
+                    }
                 }
-            }
-            items(
-                items = uiState.dataEventos,
-                key = { it.id },
-            ) { evento ->
-                EventoCard(evento = evento, onAbrirDesc = onAbrirDesc)
+                items(
+                    items = uiState.dataEventos,
+                    key = { it.id },
+                ) { evento ->
+                    EventoCard(evento = evento, onAbrirDesc = onAbrirDesc)
+                }
             }
         }
     }
@@ -329,6 +341,10 @@ private fun EventoCard(
                             .aspectRatio(ratioImagen)   // largest size with the photo's own ratio that fits
                             .clip(RoundedCornerShape(2.dp)),
                     )
+                }
+
+                Row(modifier = Modifier.fillMaxWidth().align(Alignment.End), horizontalArrangement = Arrangement.End) {
+                    Text("Ver mas →", fontSize = bodySize, color = DndColores.primary)
                 }
 
             }

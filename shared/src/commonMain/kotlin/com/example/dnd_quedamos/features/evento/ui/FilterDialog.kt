@@ -5,8 +5,16 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalFlexBoxApi
+import androidx.compose.foundation.layout.ExperimentalGridApi
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexDirection
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Grid
+import androidx.compose.foundation.layout.GridFlow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -35,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.dnd_quedamos.core.ui.componentes.DndPanel
+import com.example.dnd_quedamos.core.ui.componentes.Separator
 import com.example.dnd_quedamos.core.ui.skins.DndSkins
 import com.example.dnd_quedamos.core.ui.theme.DndColores
 import com.example.dnd_quedamos.core.ui.theme.dndTipografia
@@ -43,7 +52,7 @@ import com.example.dnd_quedamos.features.evento.presentation.EventoUiState
 import com.example.dnd_quedamos.features.evento.presentation.EventoViewModel
 
 
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalGridApi::class, ExperimentalFlexBoxApi::class)
 @Composable
 fun FilterDialog(
     uiState: EventoUiState,
@@ -71,7 +80,7 @@ fun FilterDialog(
             contentAlignment = Alignment.Center,
         ) {
             DndPanel(
-                skin = DndSkins.panel_alt,
+                skin = DndSkins.panel,
                 modifier = Modifier
                     .fillMaxSize(0.95f)
                     .clickable(
@@ -91,67 +100,87 @@ fun FilterDialog(
                         style = MaterialTheme.typography.headlineMedium
                     )
 
-                    OutlinedTextField(
-                        value = nombre,
-                        onValueChange = { nombre = it },
-                        label = { Text("Buscar por nombre") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
+                    DndPanel( skin = DndSkins.filaPanel) {
 
-                    Text("Tipo de actividad")
-                    Box {
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            FilterChip(
-                                selected = tipo == null,
-                                onClick = { tipo = null },
-                                label = { Text("Todos") },
+                        Column (modifier = Modifier.padding(6.dp)) {
+                            Text("Buscar por Título")
+                            OutlinedTextField(
+                                value = nombre,
+                                onValueChange = { nombre = it },
+                                label = {Text("Título")},
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true
                             )
+                        }
 
-                            TipoActividad.entries.forEach { actividad ->
+                    }
+
+                    DndPanel( skin = DndSkins.filaPanel ) {
+                        Column (Modifier.padding(6.dp)) {
+                            Text("Tipo de actividad")
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
                                 FilterChip(
-                                    selected = tipo == actividad,
-                                    onClick = { tipo = actividad },
-                                    label = { Text(actividad.name.replace("_", " ")) },
+                                    selected = tipo == null,
+                                    onClick = { tipo = null },
+                                    label = { Text("Todos") },
                                 )
+
+                                TipoActividad.entries.forEach { actividad ->
+                                    FilterChip(
+                                        selected = tipo == actividad,
+                                        onClick = { tipo = actividad },
+                                        label = { Text(actividad.name.replace("_", " ")) },
+                                    )
+                                }
                             }
                         }
                     }
 
-
-                    OutlinedTextField(
-                        value = plazas,
-                        onValueChange = { valor ->
-                            if (valor.isEmpty() ||
-                                (valor.toIntOrNull()?.let { it >= 0 } == true)
-                            ) {
-                                plazas = valor
-                            }
-                        },
-                        label = { Text("Mínimo de plazas libres") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = fechaMasCercana,
-                            onCheckedChange = { fechaMasCercana = it }
-                        )
-
-                        Text("Ordenar por fecha más cercana")
+                    DndPanel( skin = DndSkins.filaPanel ) {
+                        Column (Modifier.padding(6.dp)){
+                            Text("Mínimo de plazas libres", )
+                            OutlinedTextField(
+                                value = plazas,
+                                onValueChange = { valor ->
+                                    if (valor.isEmpty() ||
+                                        (valor.toIntOrNull()?.let { it >= 0 } == true)
+                                    ) {
+                                        plazas = valor
+                                    }
+                                },
+                                label = { Text("Plazas") },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true
+                            )
+                        }
                     }
 
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                    ) {
-                        Button(
+                    DndPanel( skin = DndSkins.filaPanel ) {
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(4.dp, 6.dp, 12.dp, 6.dp)
+                        ) {
+                            Checkbox(
+                                checked = fechaMasCercana,
+                                onCheckedChange = { fechaMasCercana = it }
+                            )
+
+                            Text("Ordenar por fecha más cercana")
+                        }
+                    }
+
+
+                    FlexBox(modifier = Modifier.padding(12.dp),
+                        config = {
+                            direction(FlexDirection.Row)
+                            wrap(FlexWrap.Wrap)
+                        },) {
+                        TextButton (
                             modifier = Modifier.padding(12.dp),
                             onClick = {
                                 viewModel.filtrar(
@@ -166,7 +195,7 @@ fun FilterDialog(
                             Text("Aplicar filtros")
                         }
 
-                        TextButton(
+                        TextButton (
                             modifier = Modifier.padding(12.dp),
                             onClick = {
                                 viewModel.quitarFiltro()

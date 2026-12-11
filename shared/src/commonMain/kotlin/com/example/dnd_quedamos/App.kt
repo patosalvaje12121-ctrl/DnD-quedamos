@@ -56,19 +56,6 @@ fun App(
                 // The suite already handles the system bar insets for the bar/rail,
                 // so the inner Scaffold must not add the bottom/side insets again
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                topBar = {
-                    CenterAlignedTopAppBar(
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                        title = { Image(
-                            painter = painterResource(Res.drawable.app_logo),
-                            contentDescription = "DnD Quedamos",
-                            modifier = Modifier.height(80.dp),
-                            contentScale = ContentScale.Fit,
-                        )
-                        }
-                    )
-                },
-
                 ) { innerPadding ->
 
                 // Navegar a una pantalla cuando toScreen vale algo, por ejemplo con una notificacion

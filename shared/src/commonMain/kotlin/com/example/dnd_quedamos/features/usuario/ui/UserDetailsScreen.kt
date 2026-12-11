@@ -97,51 +97,65 @@ private fun AccesoUsuario(
     onRegistrarse: (() -> Unit)?,
     onIniciarSesion: (() -> Unit)?,
 ) {
-    DndPanel(
-        modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column (
-            Modifier.weight(1.1f)
+    val bienvenida: @Composable (Modifier) -> Unit = { modifier ->
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Image(
+                painter = painterResource(Res.drawable.app_logo),
+                contentDescription = null, // the title already names the app
+                modifier = Modifier.height(120.dp),
+                contentScale = ContentScale.Fit,
+            )
             Text(
                 text = "Bienvenido a DnD Quedamos",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1.4f)
             )
-
             Text(
-                "Powered by SalDK S.A."
-            )
-
-            Text(
-                "TODO: Logo"
+                text = "Powered by SalDK S.A.",
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
-
-
-        AccionBoton(
-            texto = "Iniciar sesión",
-            onClick = onIniciarSesion,
-            modifier = Modifier.fillMaxWidth(),
-            skin = DndSkins.Botones.secundario,
-        )
-
-        SeparatorOr();
-
-        AccionBoton(
-            texto = "Registrarse",
-            onClick = onRegistrarse,
-            modifier = Modifier.fillMaxWidth().paddingFromBaseline(bottom = 150.dp),
-            skin = DndSkins.Botones.secundario,
-        )
     }
+
+    val acciones: @Composable (Modifier) -> Unit = { modifier ->
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            AccionBoton(
+                texto = "Iniciar sesión",
+                onClick = onIniciarSesion,
+                modifier = Modifier.fillMaxWidth(0.8f),
+                skin = DndSkins.Botones.secundario,
+            )
+            SeparatorOr()
+            AccionBoton(
+                texto = "Registrarse",
+                onClick = onRegistrarse,
+                modifier = Modifier.fillMaxWidth(0.8f),
+                skin = DndSkins.Botones.secundario,
+            )
+        }
+    }
+
+
+    DndPanel(
+        modifier = Modifier.fillMaxSize(0.9f),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+
+        bienvenida(Modifier.fillMaxWidth().weight(1f))
+        acciones(Modifier.fillMaxWidth().weight(0.45f))
+
+    }
+
 }
 
 @Composable
@@ -162,8 +176,61 @@ private fun CartaUsuario(
         InsigniasDialog(insignias = insignias, onCerrar = { verInsignias = false })
     }
 
-    Column (
-        modifier = Modifier.padding(24.dp)
+    val identidad: @Composable (Modifier) -> Unit = { modifier ->
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AvatarUsuario(imagenId = imagenId)
+
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = false) // long names wrap
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = nombre,
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                if (esAdminPerfil) {
+                    Text(
+                        text = "Administrador",
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+        }
+    }
+
+    val detalles: @Composable (Modifier) -> Unit = { modifier ->
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (descripcion.isNotBlank()) {
+                Text(
+                    text = descripcion,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            DndBoton(
+                onClick = onMensage,
+                skin = DndSkins.Botones.texto,
+            ) {
+                Text(text = "Mensaje \uD83D\uDCAC")
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp)
     ) {
         if (esPerfilPropio) {
             AccionBoton(
@@ -173,62 +240,36 @@ private fun CartaUsuario(
                 skin = DndSkins.Botones.texto,
             )
         }
-        Column( modifier = Modifier.fillMaxSize(0.95f)) {
+
+        // Measured outside DndPanel, so it still works if the panel uses intrinsic sizes
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val enFila = maxWidth >= 600.dp
+
             DndPanel(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.35f),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                // TODO: imagen de usuario (avatar)
-                Row ( modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                    Column {
-                        Row (horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                            AvatarUsuario(imagenId = imagenId)
-
-                            Column (modifier = Modifier.padding(32.dp)) {
-                                Text(
-                                    text = nombre,
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center,
-                                )
-
-                                if (esAdminPerfil) {
-                                    Text(
-                                        text = "Administrador",
-                                        style = MaterialTheme.typography.labelLarge,
-                                    )
-                                }
-                            }
-                        }
+                if (enFila) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        identidad(Modifier.weight(1f))
+                        detalles(Modifier.weight(1f))
                     }
-
-                    Column (horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.SpaceBetween) {
-                        if (descripcion.isNotBlank()) {
-                            Spacer(modifier = Modifier.padding(16.dp))
-                            Text(
-                                text = descripcion,
-                                style = MaterialTheme.typography.bodyMedium,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-
-                        DndBoton(
-                            onClick = onMensage,
-                            skin = DndSkins.Botones.texto,
-                        ) {
-                            Text(text = "Mensage \uD83D\uDCAC")
-                        }
-                    }
+                } else {
+                    identidad(Modifier.fillMaxWidth())
+                    detalles(Modifier.fillMaxWidth())
                 }
             }
+        }
 
-            BannerInsignias(
-                insignias = insignias,
-                onClick = { verInsignias = true },
-                modifier = Modifier.padding(vertical = 8.dp),
-            )
+        BannerInsignias(
+            insignias = insignias,
+            onClick = { verInsignias = true },
+            modifier = Modifier.padding(vertical = 8.dp),
+        )
 
 
             if (esPerfilPropio) {
