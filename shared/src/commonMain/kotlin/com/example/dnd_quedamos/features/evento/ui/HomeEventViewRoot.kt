@@ -135,6 +135,7 @@ fun HomeEventViewRoot(
         BoxWithConstraints(
             modifier = modifier
                 .fillMaxSize()
+                .padding(padding)
                 .drawBehind
                 {
                     drawRect(
