@@ -35,14 +35,11 @@ import kotlin.time.ExperimentalTime
  */
 internal object FakeChatServer {
 
-    private val usuarios = mapOf(1 to "Marco", 2 to "Ana", 3 to "Luis", 4 to "Sara")
-
     private class Chat(
         val id: Int,
         val tipo: String,
-        val participantes: List<Int>,
+        val usuarios: List<Int> = emptyList(), // solo DIRECTO; en EVENTO son los apuntados
         val eventoId: Int? = null,
-        val nombreEvento: String? = null,
     )
 
     private val mutex = Mutex()
@@ -72,14 +69,14 @@ internal object FakeChatServer {
         mensajeSemilla(dmLuis, 3, "¿Me prestas el Manual del Jugador?", ahora - 120 * minuto)
 
         eventosFalsos.find { it.id == 1 }?.let { ev ->
-            val c = nuevoChat("EVENTO", usuarios.keys.toList(), ev.id, ev.nombre)
+            val c = nuevoChat("EVENTO", eventoId = ev.id)
             mensajeSemilla(c, 4, "Yo llevo snacks 🍕", ahora - 90 * minuto)
             mensajeSemilla(c, 3, "Yo hago de DM esta vez", ahora - 80 * minuto)
             mensajeSemilla(c, 2, "¡Genial!", ahora - 75 * minuto)
         }
         eventosFalsos.find { it.id == 4 }?.let { ev ->
-            val c = nuevoChat("EVENTO", usuarios.keys.toList(), ev.id, ev.nombre)
-            mensajeSemilla(c, 3, "Strahd nos espera… 🧛", ahora - 300 * minuto)
+            val c = nuevoChat("EVENTO", eventoId = ev.id)
+            mensajeSemilla(c, 3, "Strahd nos espera… 🧛", ahora - 8 * 24 * 60 * minuto)
         }
     }
 
@@ -97,7 +94,7 @@ internal object FakeChatServer {
                     method == HttpMethod.Get && seg == listOf("chats") -> {
                         val uid = userId ?: return@withLock respondError(HttpStatusCode.BadRequest)
                         val lista = chats
-                            .filter { uid in it.participantes }
+                            .filter { uid in it.participantes() }
                             .map { it.toDto(uid) }
                             .sortedByDescending { it.ultimoMensaje?.timestamp ?: 0L }
                         respondJson(AppJson.encodeToString(lista))
@@ -105,18 +102,19 @@ internal object FakeChatServer {
 
                     // GET usuarios -> todos los usuarios (para elegir con quién empezar un chat)
                     method == HttpMethod.Get && seg == listOf("usuarios") -> {
-                        val lista = usuarios.map { (id, nombre) -> ContactoDto(id, nombre) }
+                        val lista = FakeUsuarioServer.nombres().map { (id, nombre) -> ContactoDto(id, nombre) }
                         respondJson(AppJson.encodeToString(lista))
                     }
 
                     // POST chats/directo
                     method == HttpMethod.Post && seg == listOf("chats", "directo") -> {
                         val body = AppJson.decodeFromString<CrearChatDirectoDto>(leerCuerpo(request))
-                        if (body.userA == body.userB || body.userB !in usuarios) {
+                        val nombres = FakeUsuarioServer.nombres()
+                        if (body.userA == body.userB || body.userA !in nombres || body.userB !in nombres) {
                             return@withLock respondError(HttpStatusCode.BadRequest)
                         }
                         val chat = chats.find {
-                            it.tipo == "DIRECTO" && it.participantes.toSet() == setOf(body.userA, body.userB)
+                            it.tipo == "DIRECTO" && it.usuarios.toSet() == setOf(body.userA, body.userB)
                         } ?: nuevoChat("DIRECTO", listOf(body.userA, body.userB))
                         respondJson(AppJson.encodeToString(chat.toDto(body.userA)))
                     }
@@ -138,21 +136,22 @@ internal object FakeChatServer {
                     method == HttpMethod.Post && seg.size == 3 && seg[0] == "chats" && seg[2] == "mensajes" -> {
                         val chat = buscarChat(seg[1]) ?: return@withLock respondError(HttpStatusCode.NotFound)
                         val body = AppJson.decodeFromString<EnviarMensajeDto>(leerCuerpo(request))
-                        if (body.texto.isBlank() || body.autorId !in chat.participantes) {
+                        val participantes = chat.participantes()
+                        if (body.texto.isBlank() || body.autorId !in participantes) {
                             return@withLock respondError(HttpStatusCode.BadRequest)
                         }
                         val ahora = ahora()
                         val creado = mensajeSemilla(chat, body.autorId, body.texto.trim(), ahora)
                         // Si el mensaje dice "olvidona", otro participante responde con el ASCII (en cualquier chat)
                         if (body.texto.contains("olvidona", ignoreCase = true)) {
-                            val otro = chat.participantes.first { it != body.autorId }
+                            val otro = participantes.firstOrNull { it != body.autorId } ?: body.autorId
                             mensajeSemilla(chat, otro, OLVIDONA_ASCII.trimEnd(), ahora + 2_500)
                         } else if (chat.tipo == "DIRECTO") {
                             // Respuesta automática en chats directos, "llega" 2.5 s después
-                            val otro = chat.participantes.first { it != body.autorId }
+                            val otro = participantes.first { it != body.autorId }
                             mensajeSemilla(chat, otro, respuestasAutomaticas.random(), ahora + 2_500)
                         }
-                        respondJson(AppJson.encodeToString(creado), HttpStatusCode.Created)
+                        respondJson(AppJson.encodeToString(creado.conAutor()), HttpStatusCode.Created)
                     }
 
                     // GET eventos/{id}/chat
@@ -163,7 +162,7 @@ internal object FakeChatServer {
                         val evento = eventoId?.let { FakeEventoServer.buscarEvento(it) }
                             ?: return@withLock respondError(HttpStatusCode.NotFound)
                         val chat = chats.find { it.tipo == "EVENTO" && it.eventoId == evento.id }
-                            ?: nuevoChat("EVENTO", usuarios.keys.toList(), evento.id, evento.nombre)
+                            ?: nuevoChat("EVENTO", eventoId = evento.id)
                         respondJson(AppJson.encodeToString(chat.toDto(userId)))
                     }
 
@@ -185,36 +184,43 @@ internal object FakeChatServer {
 
     private fun nuevoChat(
         tipo: String,
-        participantes: List<Int>,
+        usuarios: List<Int> = emptyList(),
         eventoId: Int? = null,
-        nombreEvento: String? = null,
-    ): Chat = Chat(nextChatId++, tipo, participantes, eventoId, nombreEvento).also { chats += it }
+    ): Chat = Chat(nextChatId++, tipo, usuarios, eventoId).also { chats += it }
 
     private fun mensajeSemilla(chat: Chat, autorId: Int, texto: String, timestamp: Long): MensajeDto =
         MensajeDto(
             id = nextMensajeId++,
             chatId = chat.id,
             autorId = autorId,
-            autorNombre = usuarios[autorId],
             texto = texto,
             timestamp = timestamp,
         ).also { mensajes += it }
 
     /** Mensajes ya "enviados" (las respuestas automáticas programadas a futuro aún no se ven). */
-    private fun mensajesVisibles(chatId: Int): List<MensajeDto> {
+    private suspend fun mensajesVisibles(chatId: Int): List<MensajeDto> {
         val ahora = ahora()
-        return mensajes.filter { it.chatId == chatId && it.timestamp <= ahora }.sortedBy { it.timestamp }
+        val nombres = FakeUsuarioServer.nombres()
+        return mensajes.filter { it.chatId == chatId && it.timestamp <= ahora }
+            .sortedBy { it.timestamp }
+            .map { it.copy(autorNombre = nombres[it.autorId]) }
     }
 
+    private suspend fun MensajeDto.conAutor(): MensajeDto =
+        copy(autorNombre = FakeUsuarioServer.nombres()[autorId])
+
+    private suspend fun Chat.participantes(): List<Int> =
+        if (eventoId != null) FakeEventoServer.buscarEvento(eventoId)?.participantes.orEmpty() else usuarios
+
     /** En chats directos el nombre es el del OTRO participante, visto desde [viewer]. */
-    private fun Chat.toDto(viewer: Int?): ChatDto = ChatDto(
+    private suspend fun Chat.toDto(viewer: Int?): ChatDto = ChatDto(
         id = id,
         nombre = when (tipo) {
-            "EVENTO" -> nombreEvento ?: "Evento $eventoId"
-            else -> participantes.firstOrNull { it != viewer }?.let { usuarios[it] } ?: "Chat"
+            "EVENTO" -> eventoId?.let { FakeEventoServer.buscarEvento(it) }?.nombre ?: "Evento $eventoId"
+            else -> usuarios.firstOrNull { it != viewer }?.let { FakeUsuarioServer.nombres()[it] } ?: "Chat"
         },
         tipo = tipo,
-        participantes = participantes,
+        participantes = participantes(),
         eventoId = eventoId,
         ultimoMensaje = mensajesVisibles(id).lastOrNull(),
     )

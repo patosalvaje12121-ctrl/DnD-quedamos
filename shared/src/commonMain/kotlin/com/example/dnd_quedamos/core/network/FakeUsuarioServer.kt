@@ -15,14 +15,13 @@ import kotlinx.serialization.Serializable
 
 /**
  * Usuarios de ejemplo con los que arranca el servidor falso.
- * Los ids y nombres son los mismos que usa FakeChatServer: 1 Marco, 2 Ana, 3 Luis, 4 Sara.
  *  - Usuario 1 (Marco): es el usuario de FakeCurrentUserProvider y además administrador.
  *  - Usuario 4 (Sara): sin biografía, para probar el perfil vacío.
  */
 internal val usuariosFalsos: List<UsuarioDto> = listOf(
-    UsuarioDto(1, "Marco",  imagenId = 7, biografia = "Máster de la campaña de los jueves.", eventosAsistidos = listOf(4)),
-    UsuarioDto(2, "Ana",  imagenId = 4, biografia = "Me encantan los one-shots de terror.", eventosAsistidos = listOf(1)),
-    UsuarioDto(3, "Luis",  imagenId = 3, biografia = "Jugador de Curse of Strahd.", eventosAsistidos = listOf(4)),
+    UsuarioDto(1, "Marco",  imagenId = 7, biografia = "Máster de la campaña de los jueves.", eventosAsistidos = listOf(4, 8, 10, 11, 12, 13, 14, 15, 16, 17)),
+    UsuarioDto(2, "Ana",  imagenId = 4, biografia = "Me encantan los one-shots de terror.", eventosAsistidos = listOf(8, 10, 12)),
+    UsuarioDto(3, "Luis",  imagenId = 3, biografia = "Jugador de Curse of Strahd.", eventosAsistidos = listOf(4, 8, 11, 12, 13, 14, 15, 16, 17)),
     UsuarioDto(4, "Sara", imagenId = 6),
 )
 
@@ -50,6 +49,9 @@ internal object FakeUsuarioServer {
     /** Los nombres son únicos ignorando mayúsculas y espacios en los extremos. */
     private fun nombreOcupado(nombre: String, exceptoId: Int? = null): Boolean =
         usuarios.any { it.id != exceptoId && it.nombre.trim().equals(nombre.trim(), ignoreCase = true) }
+
+    /** id -> nombre actual de cada usuario, para el chat. */
+    suspend fun nombres(): Map<Int, String> = mutex.withLock { usuarios.associate { it.id to it.nombre } }
 
     fun esAdmin(usuarioAutenticadoId: Int?): Boolean =
         usuarioAutenticadoId != null &&

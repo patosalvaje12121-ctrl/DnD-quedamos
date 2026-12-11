@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalTime::class)
+
 package com.example.dnd_quedamos.core.network
 
 import com.example.dnd_quedamos.core.network.FakeEventoServer.participantes
@@ -14,61 +16,101 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.ExperimentalTime
+
+private val inicioApp = Clock.System.now()
+
+/** Fecha ISO-8601 en UTC, relativa al arranque de la app (negativa = pasado). */
+private fun dentroDe(tiempo: Duration): String = (inicioApp + tiempo).toString()
 
 /**
  * Datos de ejemplo con los que arranca el servidor falso.
  *
  * Están pensados para probar casos concretos:
- *  - Fechas fijas (ISO-8601 en UTC, igual que la API real): no cambian al reiniciar la app, así
- *    los avisos programados (RecordatorioEventos) no se mueven cada vez que se abre.
- *    El evento 4 está en el pasado. OJO: con el tiempo los demás también quedarán en el pasado
- *    (y CrearEvento/EditarEvento no aceptan fechas pasadas): habrá que actualizarlas.
+ *  - Fechas relativas al arranque de la app: se recalculan (y sus avisos se mueven) al reiniciarla.
+ *  - Eventos 4 y 8 pasados; el 8 lo organizó el usuario actual.
+ *  - Evento 9 empieza a los 5 minutos, para ver cómo pasa a finalizado con la app abierta.
+ *  - Evento 1 empieza en 2 h 5 min: su aviso (2 h antes) salta a los 5 minutos.
  *  - Coordenadas por Madrid, para que el mapa muestre chinchetas cerca.
  *  - Evento 2 completo (3/3) para probar "no quedan plazas".
  *  - Evento 5 sin descripción ni dirección (null -> "" en el mapper) y organizado por el usuario
  *    actual (1, Marco) para probar editar/cancelar.
  *  - Evento 6 con un tipo que la app no conoce ("TORNEO") -> el mapper lo convierte en OTRO.
  *
- * Los ids de usuario son los de FakeChatServer: 1 Marco, 2 Ana, 3 Luis, 4 Sara.
+ *  - Los eventos del 10 al 17 son pasados y reparten insignias distintas: Marco todas; Luis sin
+ *    Veterano ni Explorador; Ana Primera partida, Máster y Explorador; Sara ninguna.
+ *
+ * Los ids de usuario son los de FakeUsuarioServer: 1 Marco, 2 Ana, 3 Luis, 4 Sara.
  * FakeChatServer usa esta lista para crear los chats de ejemplo de los eventos 1 y 4.
  */
 internal val eventosFalsos: List<EventoDto> = listOf(
     EventoDto(
         1, "Partida en la biblioteca", "Sesión 0 de la nueva campaña. Traed fichas de personaje.",
-        "2026-11-21T17:00:00Z", 1, UbicacionDto("Biblioteca María Zambrano, Ciudad Universitaria", 40.4508, -3.7277),
+        dentroDe(2.hours + 5.minutes), 1, UbicacionDto("Biblioteca María Zambrano, Ciudad Universitaria", 40.4508, -3.7277),
         "ROL", organizadorId = 3, maxParticipantes = 6,
     ),
     EventoDto(
         2, "One-shot de terror", "Aventura corta nivel 3. Plazas limitadas a 3 jugadores.",
-        "2026-11-19T18:00:00Z", 2, UbicacionDto("Parque del Oeste, Madrid", 40.4296, -3.7244),
+        dentroDe(1.days), 2, UbicacionDto("Parque del Oeste, Madrid", 40.4296, -3.7244),
         "ROL", organizadorId = 2, maxParticipantes = 3,
     ),
     EventoDto(
         3, "Taller de pintura de minis", "Trae tus miniaturas, ponemos pinturas y pinceles.",
-        "2026-11-25T16:00:00Z", 3, UbicacionDto("Calle de Embajadores 35, Lavapiés", 40.4087, -3.7012),
-        "WARGAME", organizadorId = 4, maxParticipantes = 10,
+        dentroDe(3.days), 3, UbicacionDto("Calle de Embajadores 35, Lavapiés", 40.4087, -3.7012),
+        "WARGAME", organizadorId = 3, maxParticipantes = 10,
     ),
     EventoDto(
         4, "Campaña Curse of Strahd", "Sesión 12. Seguimos en el castillo.",
-        "2026-11-15T17:00:00Z", 4, UbicacionDto("Parque del Retiro, Madrid", 40.4153, -3.6844),
+        dentroDe(-7.days), 4, UbicacionDto("Parque del Retiro, Madrid", 40.4153, -3.6844),
         "ROL", organizadorId = 3, maxParticipantes = 5,
     ),
     EventoDto(
         5, "Noche de juegos de mesa", null,
-        "2026-12-02T19:00:00Z", 5, UbicacionDto(null, 40.4260, -3.7040),
+        dentroDe(7.days), 5, UbicacionDto(null, 40.4260, -3.7040),
         "JUEGOS_DE_MESA", organizadorId = 1, maxParticipantes = 8,
     ),
     EventoDto(
         6, "Torneo de Magic", "Formato draft. Inscripción en la tienda.",
-        "2026-12-18T10:00:00Z", 6, UbicacionDto("Calle de Fuencarral 80, Malasaña", 40.4255, -3.7018),
+        dentroDe(14.days), 6, UbicacionDto("Calle de Fuencarral 80, Malasaña", 40.4255, -3.7018),
         "TORNEO", organizadorId = 2, maxParticipantes = 32,
     ),
     EventoDto(
         7, "Convención de rol de Madrid", "Mesas abiertas, charlas y tiendas durante todo el día.",
-        "2027-01-02T09:00:00Z", 7, UbicacionDto("IFEMA, Madrid", 40.4637, -3.6164),
-        "CONVENCION", organizadorId = 4, maxParticipantes = 500,
+        dentroDe(30.days), 7, UbicacionDto("IFEMA, Madrid", 40.4637, -3.6164),
+        "CONVENCION", organizadorId = 3, maxParticipantes = 500,
     ),
-)
+    EventoDto(
+        8, "Tarde de Catan", "Partida amistosa con expansión.",
+        dentroDe(-1.days), 8, UbicacionDto("Plaza del Dos de Mayo, Madrid", 40.4270, -3.7038),
+        "JUEGOS_DE_MESA", organizadorId = 1, maxParticipantes = 4,
+    ),
+    EventoDto(
+        9, "Partida rápida de rol", "Empieza enseguida, ¡no llegues tarde!",
+        dentroDe(5.minutes), 9, UbicacionDto("Plaza de España, Madrid", 40.4233, -3.7122),
+        "ROL", organizadorId = 2, maxParticipantes = 5,
+    ),
+    EventoDto(
+        10, "Draft de Magic", "Draft entre amigos.",
+        dentroDe(-15.days), 10, UbicacionDto("Calle de Fuencarral 80, Malasaña", 40.4255, -3.7018),
+        "CARTAS", organizadorId = 2, maxParticipantes = 8,
+    ),
+    EventoDto(
+        11, "Mazmorra en una tarde", "Una mazmorra corta de nivel 1.",
+        dentroDe(-20.days), 11, UbicacionDto("Parque del Oeste, Madrid", 40.4296, -3.7244),
+        "ROL", organizadorId = 3, maxParticipantes = 4,
+    ),
+) + List(6) { i ->
+    EventoDto(
+        12 + i, "La campaña de Marco, sesión ${6 - i}", "Partida semanal.",
+        dentroDe(-(10 + 7 * i).days), 12 + i, UbicacionDto("Calle de Embajadores 35, Lavapiés", 40.4087, -3.7012),
+        "ROL", organizadorId = 1, maxParticipantes = 5,
+    )
+}
 
 /**
  * Parte de eventos del "servidor falso" (ver FakeApiEngine.kt). Guarda eventos y participantes
@@ -95,16 +137,27 @@ internal object FakeEventoServer {
     private val participantes: MutableMap<Int, MutableList<Int>> = mutableMapOf(
         1 to mutableListOf(1, 2, 3, 4),
         2 to mutableListOf(2, 3, 4),      // completo (max 3)
-        3 to mutableListOf(4),
+        3 to mutableListOf(3, 4),
         4 to mutableListOf(1, 3),
         5 to mutableListOf(1),
         6 to mutableListOf(2, 4),
         7 to mutableListOf(),
+        8 to mutableListOf(1, 2, 3),
+        9 to mutableListOf(1, 2),
+        10 to mutableListOf(1, 2),
+        11 to mutableListOf(1, 3),
+        12 to mutableListOf(1, 2, 3),
+        13 to mutableListOf(1, 3),
+        14 to mutableListOf(1, 3),
+        15 to mutableListOf(1, 3),
+        16 to mutableListOf(1, 3),
+        17 to mutableListOf(1, 3),
     )
     private var nextId = (eventos.maxOfOrNull { it.id } ?: 0) + 1
 
     /** Para otras partes del servidor falso (p. ej. el chat de un evento). */
-    suspend fun buscarEvento(id: Int): EventoDto? = mutex.withLock { eventos.find { it.id == id } }
+    suspend fun buscarEvento(id: Int): EventoDto? = 
+        mutex.withLock { eventos.find { it.id == id }?.conParticipantes() }
 
     /** Devuelve la respuesta si la petición es de eventos, o null para que la maneje otra parte. */
     suspend fun manejar(scope: MockRequestHandleScope, request: HttpRequestData, usuarioAutenticadoId: Int?): HttpResponseData? {
