@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.dnd_quedamos.core.ui.skins.DndSkins
 
+/** Botón de solo texto. Si [onClick] es null aparece deshabilitado. */
 @Composable
 fun AccionBoton(
     texto: String,

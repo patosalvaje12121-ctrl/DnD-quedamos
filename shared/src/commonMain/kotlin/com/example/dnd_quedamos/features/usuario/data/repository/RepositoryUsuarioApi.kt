@@ -9,6 +9,7 @@ import com.example.dnd_quedamos.features.usuario.domain.repository.IRepositoryUs
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode
 
+/** Repositorio contra la API. Un 404 se traduce a null/false; el resto de errores se propaga. */
 class RepositoryUsuarioApi(
     private val usuarioApi: UsuarioApi
 ) : IRepositoryUsuario {

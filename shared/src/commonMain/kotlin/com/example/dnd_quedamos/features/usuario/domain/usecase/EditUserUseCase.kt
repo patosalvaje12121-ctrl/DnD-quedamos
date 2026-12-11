@@ -4,6 +4,7 @@ import com.example.dnd_quedamos.core.session.CurrentUserProvider
 import com.example.dnd_quedamos.features.usuario.domain.model.DataUsuario
 import com.example.dnd_quedamos.features.usuario.domain.repository.IRepositoryUsuario
 
+/** Valida y guarda los cambios del perfil propio. */
 class EditUserUseCase(
     private val repository: IRepositoryUsuario,
     private val session: CurrentUserProvider

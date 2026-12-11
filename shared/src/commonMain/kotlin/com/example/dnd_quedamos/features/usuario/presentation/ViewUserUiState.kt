@@ -3,6 +3,7 @@ package com.example.dnd_quedamos.features.usuario.presentation
 import com.example.dnd_quedamos.features.insignia.domain.model.Insignia
 import com.example.dnd_quedamos.features.usuario.domain.model.DataUsuario
 
+/** Subpantallas del perfil. ViewUserRoot decide cuál se muestra. */
 enum class UserPage { PERFIL, EDITAR, REGISTRO, LOGIN }
 
 data class ViewUserUiState(

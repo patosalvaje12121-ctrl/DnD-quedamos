@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
         val bounds = WindowMetricsCalculator.getOrCreate()
             .computeCurrentWindowMetrics(this).bounds
         val density = resources.displayMetrics.density
+        // Móvil: siempre en vertical. Tablet (600 dp o más): puede girar
         val smallestWidthDp = minOf(bounds.width(), bounds.height()) / density
 
         requestedOrientation = if (smallestWidthDp < 600)
@@ -84,6 +85,7 @@ class MainActivity : ComponentActivity() {
             ?.let { runCatching { Json.decodeFromString<Route>(it) }.getOrNull() }
     }
 
+    /** Lee "eventoId:token" del tag que abrió la app. Devuelve null si no viene de un tag válido. */
     private fun extraerRutaNfc(intent: Intent?): Route? {
         if (System.currentTimeMillis() < NfcIntentHolder.ignorarIntentsHasta) return null
 
@@ -107,6 +109,7 @@ class MainActivity : ComponentActivity() {
             record.type.contentEquals(android.nfc.NdefRecord.RTD_TEXT) &&
             payload.isNotEmpty()
         ) {
+            // Registro de texto NDEF: el primer byte indica la longitud del código de idioma, que se descarta
             val langLen = payload[0].toInt() and 0x3F
             payload.decodeToString(startIndex = 1 + langLen).trim()
         } else {

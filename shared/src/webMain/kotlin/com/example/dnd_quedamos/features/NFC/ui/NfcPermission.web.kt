@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
+/** En web no se usa NFC: nunca está disponible. */
 @Composable
 actual fun rememberNfcPermissionState(): NfcPermissionState {
     val context = null

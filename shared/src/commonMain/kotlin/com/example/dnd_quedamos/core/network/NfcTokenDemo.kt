@@ -2,6 +2,7 @@ package com.example.dnd_quedamos.core.network
 
 import okio.ByteString.Companion.encodeUtf8
 
+/** Token NFC del servidor falso: HMAC-SHA256, igual que server/src/utils/nfcToken.ts. */
 internal object NfcTokenDemo {
     // Clave secreta simulada del servidor falso
     private const val FAKE_NFC_SECRET = "clave-secreta-fake-server-dnd-2026"

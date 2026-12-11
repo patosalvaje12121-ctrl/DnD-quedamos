@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Perfil de un usuario. userID = -1 -> perfil propio (el de la sesión). */
 class ViewUserViewModel(
     private val userID: Int,
     private val viewUserUseCase: ViewUserUseCase,
@@ -39,6 +40,7 @@ class ViewUserViewModel(
                 _uiState.update { it.copy(dataUsuario = perfil, sinSesion = false,
                     esPerfilPropio = propio, esAdmin = null, esAdminPerfil = null,
                     insignias = insignias, loading = false) }
+                // La API solo dice si UNO MISMO es administrador. Si falla, el perfil se muestra igualmente
                 if (propio) {
                     try {
                         val admin = userPermissionsUseCase.esAdmin()

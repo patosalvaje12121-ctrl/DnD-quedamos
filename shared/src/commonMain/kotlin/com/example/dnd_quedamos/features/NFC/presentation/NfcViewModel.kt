@@ -22,6 +22,7 @@ data class NfcUiState(
     val cargando: Boolean = false
 )
 
+/** Asistencia por NFC: el organizador genera el token del evento y los jugadores lo validan. */
 class NfcViewModel(
     private val eventoId: Int,
     private val managerNfcUseCase: ManagerNfcUseCase
@@ -74,6 +75,7 @@ class NfcViewModel(
     }
 
     fun mostrarMensajeTemporal(mensaje: String, esError: Boolean = false) {
+        // Se cancela el temporizador anterior para que no borre este mensaje antes de tiempo
         feedbackJob?.cancel()
         feedbackJob = viewModelScope.launch {
             _uiState.update { it.copy(mensajeFeedback = mensaje, esErrorFeedback = esError) }
@@ -122,6 +124,7 @@ class NfcViewModel(
         }
     }
 
+    /** Se queda con el texto del servidor, que Ktor incluye tras "Text:" en el mensaje de la excepción. */
     private fun limpiarErrorApi(raw: String?): String {
         if (raw.isNullOrBlank()) return "Error desconocido"
         val limpio = if ("Text:" in raw) {

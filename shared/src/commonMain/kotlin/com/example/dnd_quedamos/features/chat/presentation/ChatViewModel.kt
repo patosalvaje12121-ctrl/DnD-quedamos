@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collectLatest
 
+/** Conversación abierta. Los mensajes propios se muestran al instante, antes de que el servidor los confirme. */
 class ChatViewModel(
     private val useCase: ManagerChatUseCase,
     private val currentUser: CurrentUserProvider,
@@ -30,6 +31,7 @@ class ChatViewModel(
     /** Id solicitado desde la UI. */
     private val chatIdFlow = MutableStateFlow<Int?>(null)
 
+    // Última lista recibida, enviados con éxito que aún no salen en ella, y envíos en curso o fallidos
     private var delServidor: List<DataMensaje> = emptyList()
     private val confirmados = mutableListOf<DataMensaje>()
     private val pendientes = mutableListOf<MensajeUi>()
@@ -77,6 +79,7 @@ class ChatViewModel(
             .onFailure { _uiState.update { it.copy(error = "No se pudo cargar el chat") } }
     }
 
+    /** Pide los mensajes cada 3 segundos (polling): la API no avisa de los nuevos. */
     private suspend fun sondear(id: Int) {
         while (true) {
             useCase.getMensajes(id)

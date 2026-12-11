@@ -30,7 +30,7 @@ class LoginUserViewModel(private val useCase: LoginUserUseCase): ViewModel() {
             try {
                 useCase.iniciarSesion(estado.nombre, estado.password)
                 _uiState.update { it.copy(loading = false, completado = true, password = "") }
-            } catch (e: CancellationException) { throw e }
+            } catch (e: CancellationException) { throw e } // cancelar la corrutina no es un error: se relanza
             catch (e: ClientRequestException) {
                 val mensaje = if (e.response.status == HttpStatusCode.Unauthorized)
                     "Nombre de usuario o contraseña incorrectos" else "Error al iniciar sesión"

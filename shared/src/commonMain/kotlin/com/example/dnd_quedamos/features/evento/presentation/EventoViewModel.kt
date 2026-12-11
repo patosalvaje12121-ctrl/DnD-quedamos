@@ -22,6 +22,7 @@ import kotlin.math.sqrt
 import kotlin.time.ExperimentalTime
 import com.example.dnd_quedamos.core.session.CurrentUserProvider
 
+/** Eventos de Inicio. En modo historial, los ya pasados en los que participó el usuario. */
 class EventoViewModel(
     private val managerEventoUseCase: ManagerEventoUseCase,
     private val currentUserProvider: CurrentUserProvider

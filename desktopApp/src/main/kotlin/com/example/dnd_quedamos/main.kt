@@ -24,6 +24,7 @@ fun main() {
             title = "DnDquedamos",
             icon = icon
         ) {
+            // MapLibre necesita la ventana AWT para poder dibujar el mapa en escritorio
             val mapHost = rememberAwtComposeMapHost(window)
             ProvideMapHost(host = mapHost) {
                 App()

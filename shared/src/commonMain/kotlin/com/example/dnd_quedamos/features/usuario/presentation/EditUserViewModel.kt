@@ -17,6 +17,7 @@ class EditUserViewModel(private val editUserUseCase: EditUserUseCase): ViewModel
     val uiState = _uiState.asStateFlow()
     private var usuarioOriginal: DataUsuario? = null
 
+    /** Rellena el formulario con los datos actuales antes de abrirlo. */
     fun preparar(usuario: DataUsuario) {
         usuarioOriginal = usuario
         _uiState.value = EditUserUiState(

@@ -11,6 +11,7 @@ private data class PermisosResponse(
     val esAdmin: Boolean
 )
 
+/** Pregunta al servidor si el usuario actual (cabecera X-User-Id) es administrador. */
 class PermisosUsuarioApi(
     private val client: HttpClient
 ) {

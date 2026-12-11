@@ -54,6 +54,7 @@ type FilaEvento = {
   max_participantes: number;
 };
 
+// Fila de la base de datos (snake_case) -> JSON que espera la app (camelCase)
 async function eventoJson(db: D1Database, e: FilaEvento) {
   return {
     id: e.id,
@@ -90,6 +91,7 @@ app.post("/eventos", async (c) => {
     )
     .first<FilaEvento>();
 
+  // El organizador queda apuntado a su propio evento
   await db
     .prepare("INSERT INTO participantes (evento_id, usuario_id) VALUES (?, ?)")
     .bind(ev!.id, ev!.organizador_id)
@@ -170,6 +172,7 @@ app.post("/eventos/:id/participantes", async (c) => {
 
   const { usuarioId } = await c.req.json<{ usuarioId: number }>();
   const apuntados = await idsParticipantes(db, ev.id);
+  // 409: ya está apuntado o no quedan plazas
   if (apuntados.includes(usuarioId) || apuntados.length >= ev.max_participantes) {
     return c.body(null, 409);
   }
@@ -411,6 +414,7 @@ app.post("/chats/directo", async (c) => {
     .first<{ n: number }>();
   if (existen?.n !== 2) return c.body(null, 400);
 
+  // Si ya existe un chat entre los dos se reutiliza, sin importar quién lo empezó
   const chat =
     (await db
       .prepare(
@@ -436,6 +440,7 @@ app.get("/chats/:id/mensajes", async (c) => {
   const db = c.env.DB;
   const chat = await buscarChat(db, c.req.param("id"));
   if (!chat) return c.body(null, 404);
+  // ?desde=id devuelve solo los mensajes posteriores a ese
   const desde = Number(c.req.query("desde")) || 0;
   const { results } = await db
     .prepare(`${SELECT_MENSAJES} WHERE m.chat_id = ? AND m.id > ? ORDER BY m.id`)
@@ -487,6 +492,7 @@ export default {
   },
 };
 
+// Token que se graba en el tag NFC: solo lo obtiene el organizador
 app.get("/eventos/:id/nfc-token", async (c) => {
   const eventoId = Number(c.req.param("id"));
   const userId = c.get("userId");
@@ -503,6 +509,7 @@ app.get("/eventos/:id/nfc-token", async (c) => {
   return c.json({ eventoId: evento.id, token });
 });
 
+// Comprueba el token leído por el jugador. La asistencia no se guarda en la base de datos
 app.post("/eventos/:id/validar-nfc", async (c) => {
   const eventoId = Number(c.req.param("id"));
   const { token } = await c.req.json<{ token: string }>();

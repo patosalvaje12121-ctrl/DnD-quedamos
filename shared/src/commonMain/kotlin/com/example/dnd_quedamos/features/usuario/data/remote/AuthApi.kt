@@ -9,6 +9,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.serialization.Serializable
 
+/** Registro e inicio de sesión. El hash de la contraseña lo calcula el servidor. */
 class AuthApi(private val client: HttpClient) {
     suspend fun registrar(nombre: String, biografia: String, password: String): UsuarioDto =
         client.post("auth/register") {

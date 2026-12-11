@@ -18,6 +18,7 @@ import com.example.dnd_quedamos.resources.Res
 import com.example.dnd_quedamos.resources.app_logo
 import org.jetbrains.compose.resources.painterResource
 
+/** Barra superior común. Por defecto muestra el logo. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DndTopBar(

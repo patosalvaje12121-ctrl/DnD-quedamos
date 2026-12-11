@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.dnd_quedamos.features.evento.ui.HomeEventViewRoot
 import com.example.dnd_quedamos.features.evento.presentation.EventoViewModel
 
+/** Entrada al perfil: alterna entre ver, editar, registro y login sin cambiar de ruta. */
 @Composable
 fun ViewUserRoot(
     iD: Int,
@@ -32,6 +33,7 @@ fun ViewUserRoot(
     val login by loginViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel) { viewModel.inicializar() }
+    // Al terminar una edición, un registro o un login se vuelve al perfil ya actualizado
     LaunchedEffect(edicion.guardado) {
         if (edicion.guardado && perfil.pagina == UserPage.EDITAR) viewModel.inicializar()
     }

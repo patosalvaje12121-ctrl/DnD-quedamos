@@ -36,6 +36,7 @@ import com.example.dnd_quedamos.resources.Res
 import com.example.dnd_quedamos.resources.app_logo
 import org.jetbrains.compose.resources.painterResource
 
+/** Raíz de la interfaz, común a todas las plataformas: tema, barra de navegación y rutas. */
 @Composable
 fun App(
     toScreen: Route? = null,
@@ -44,6 +45,7 @@ fun App(
     val navController = rememberNavController();
     //val destinoActual = navController.currentBackStackEntryAsState().value?.destination
 
+    // Cargador de imágenes (Coil) compartido por toda la app
     setSingletonImageLoaderFactory { context ->
         ImageLoader.Builder(context)
             .crossfade(true)
@@ -154,7 +156,7 @@ fun App(
                         val ruta = entry.toRoute<Route.UserProfile>()
                         ViewUserRoot(
                             iD = ruta.userID,
-                            onOpenMessageList = { navController.navigate(Route.Chat(-1, -1, TipoChat.DIRECTO.asInt())) },
+                            onOpenMessageList = { navController.navigate(Route.ChatRoot) },
                             onOpenMessage = { navController.navigate(Route.ChatWith(ruta.userID)) },
                             onAbrirDesc = { eventoId -> navController.navigate(Route.InspectEvent(eventoId))}
                         )

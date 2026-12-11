@@ -15,6 +15,7 @@ import org.maplibre.compose.location.LocationPuck
 import org.maplibre.compose.location.LocationState
 import org.maplibre.spatialk.geojson.Position
 
+/** Selección de un punto del mapa como ubicación de un evento. */
 class MapaSeleccionarViewModel(
     private val managerMapaUseCase: ManagerMapaUseCase
 ) : ViewModel() {

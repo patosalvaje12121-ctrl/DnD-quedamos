@@ -3,6 +3,7 @@ package com.example.dnd_quedamos.features.mapa.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 
+/** En escritorio no se pide permiso de ubicación: se da por concedido. */
 @Composable
 actual fun rememberLocationPermissionState(): LocationPermissionState {
 

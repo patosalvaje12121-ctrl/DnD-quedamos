@@ -35,7 +35,7 @@ interface NfcScannerState {
 }
 
 /**
- * Contrato multiplataforma para consultar y solicitar permisos de ubicación.
+ * Contrato multiplataforma para leer, grabar y emitir tags NFC.
  */
 @Composable
 expect fun rememberNfcScannerState(): NfcScannerState

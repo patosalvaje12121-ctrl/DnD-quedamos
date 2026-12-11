@@ -5,6 +5,7 @@ import com.example.dnd_quedamos.features.usuario.data.remote.AuthApi
 import com.example.dnd_quedamos.features.usuario.data.remote.mapper.toDomain
 import com.example.dnd_quedamos.features.usuario.domain.model.DataUsuario
 
+/** Valida los campos, comprueba las credenciales en el servidor y abre la sesión. */
 class LoginUserUseCase(
     private val authApi: AuthApi,
     private val session: MutableCurrentUserProvider

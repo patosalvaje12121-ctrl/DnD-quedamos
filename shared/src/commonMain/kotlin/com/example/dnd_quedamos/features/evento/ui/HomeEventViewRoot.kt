@@ -89,6 +89,7 @@ import com.example.dnd_quedamos.core.ui.componentes.DndTopBar
 import com.example.dnd_quedamos.core.ui.theme.DndColores
 import com.example.dnd_quedamos.features.evento.domain.model.TipoActividad
 
+// Medidas para una tarjeta de 220 dp de ancho. EventoCard las escala a su ancho real
 private const val BASE_CARD_WIDTH_DP = 220f
 private const val BASE_TITLE_SP      = 8f
 private const val BASE_BODY_SP       = 6f
@@ -99,6 +100,7 @@ private const val BASE_GAP           = 8f
 private const val LINEAS_TITULO = 2
 private const val LINEAS_DESCRIPCION = 4
 
+/** Lista de eventos. Sirve para Inicio y, con [historial] = true, para el historial del perfil. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun HomeEventViewRoot(
@@ -148,6 +150,7 @@ fun HomeEventViewRoot(
             val widthPx = constraints.maxWidth.toFloat()
             val scale = widthPx / bgImage.width
 
+            // Fondo en mosaico: se ajusta al ancho y se repite en vertical
             val tileBrush = remember(bgImage, widthPx) {
                 ShaderBrush(
                     ImageShader(
@@ -162,6 +165,7 @@ fun HomeEventViewRoot(
 
             val tileHeightPx = bgImage.height * scale
 
+            // Scroll aproximado en píxeles, para que el fondo se mueva junto con la lista
             val scrollOffset by remember {
                 derivedStateOf {
                     val info = gridState.layoutInfo

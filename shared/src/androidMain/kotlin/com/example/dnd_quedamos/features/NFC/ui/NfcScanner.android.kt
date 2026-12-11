@@ -52,6 +52,7 @@ actual fun rememberNfcScannerState(): NfcScannerState {
                     "application/vnd.dndquedamos.nfc",
                     textoEscribir.encodeToByteArray()
                 )
+                // El AAR hace que Android abra esta app al acercar el tag
                 val aarRecord = NdefRecord.createApplicationRecord(context.packageName)
                 val mensaje = NdefMessage(arrayOf(mimeRecord, aarRecord))
                 try {
@@ -103,6 +104,7 @@ actual fun rememberNfcScannerState(): NfcScannerState {
                                 r.type.contentEquals(NdefRecord.RTD_TEXT) &&
                                 p.isNotEmpty()
                             ) {
+                                // Registro de texto NDEF: el primer byte indica la longitud del código de idioma, que se descarta
                                 val langLen = p[0].toInt() and 0x3F
                                 p.decodeToString(startIndex = 1 + langLen)
                             } else {
@@ -110,6 +112,7 @@ actual fun rememberNfcScannerState(): NfcScannerState {
                             }
                         }
                     } else {
+                        // Sin NDEF puede ser un móvil emitiendo por HCE: se selecciona nuestro AID y se espera un 90 00 (OK)
                         val isoDep = IsoDep.get(tag)
                         if (isoDep != null) {
                             isoDep.connect()

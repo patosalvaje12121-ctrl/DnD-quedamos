@@ -76,6 +76,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
+/** Mapa para elegir la ubicación de un evento manteniendo pulsado un punto. */
 @Composable
 fun VistaSeleccionMapa(
     inicial: Position?,

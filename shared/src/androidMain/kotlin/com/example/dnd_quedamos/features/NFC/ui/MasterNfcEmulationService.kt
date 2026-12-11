@@ -3,6 +3,7 @@ package com.example.dnd_quedamos.features.NFC.ui
 import android.nfc.cardemulation.HostApduService
 import android.os.Bundle
 
+/** Emulación de tarjeta (HCE): el móvil del máster actúa como un tag NFC y entrega "eventoId:token". */
 class MasterNfcEmulationService : HostApduService() {
 
     companion object {

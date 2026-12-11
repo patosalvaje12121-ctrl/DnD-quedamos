@@ -47,6 +47,7 @@ actual fun EventosMapLayer(
                 )
             )
 
+            // Aquí no hay onClick: en web los clics se resuelven en VistaMainMapa (onMapClick)
             CircleLayer(
                 id = "layer-evento-${evento.id}",
                 source = source,

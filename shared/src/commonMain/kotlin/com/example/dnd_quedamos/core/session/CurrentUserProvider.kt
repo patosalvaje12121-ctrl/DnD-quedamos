@@ -7,11 +7,13 @@ interface CurrentUserProvider {
     suspend fun currentUser(): DataUsuario?
 }
 
+/** Permite además cambiar la sesión. Solo la piden los casos de uso de usuario. */
 interface MutableCurrentUserProvider : CurrentUserProvider {
     suspend fun iniciarSesion(usuario: DataUsuario)
     suspend fun cerrarSesion()
 }
 
+/** Sesión en memoria: la app siempre arranca como Marco y los cambios se pierden al cerrarla. */
 class FakeCurrentUserProvider : MutableCurrentUserProvider {
 
     private var usuarioActual: DataUsuario? = DataUsuario(

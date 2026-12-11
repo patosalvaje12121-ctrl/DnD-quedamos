@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Estado del mapa: eventos que aún no se han celebrado y evento seleccionado. */
 class MapaViewModel(
     private val managerMapaUseCase: ManagerMapaUseCase
 ) : ViewModel() {
@@ -40,6 +41,7 @@ class MapaViewModel(
                     // Filtramos la lista y solo nos quedamos con los que no han pasado ya
                     val actuales = lista.filter { !it.esPasado() }
                     _uiState.update { current ->
+                        // Se refresca también el evento seleccionado, para que su tarjeta muestre las plazas al día
                         val actualizado = current.eventoSeleccionado?.let { sel ->
                             actuales.find { it.id == sel.id }
                         }

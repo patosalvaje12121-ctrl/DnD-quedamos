@@ -8,6 +8,7 @@ class ViewUserUseCase(
     private val repository: IRepositoryUsuario,
     private val session: MutableCurrentUserProvider
 ) {
+    /** [id] = -1 significa "mi propio perfil". */
     suspend fun obtenerPerfil(id: Int): DataUsuario {
         val idReal = if (id == -1) {
             session.currentUser()?.id ?: error("No hay sesión iniciada")

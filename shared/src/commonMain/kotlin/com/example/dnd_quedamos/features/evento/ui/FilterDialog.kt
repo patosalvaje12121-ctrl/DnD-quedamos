@@ -52,6 +52,7 @@ import com.example.dnd_quedamos.features.evento.presentation.EventoUiState
 import com.example.dnd_quedamos.features.evento.presentation.EventoViewModel
 
 
+/** Diálogo de filtros de Inicio. */
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalGridApi::class, ExperimentalFlexBoxApi::class)
 @Composable
 fun FilterDialog(
@@ -59,6 +60,7 @@ fun FilterDialog(
     viewModel: EventoViewModel,
     onClose: () -> Unit,
 ) {
+    // Copia local: los cambios no se aplican hasta pulsar "Aplicar filtros"
     var nombre by remember { mutableStateOf(uiState.nombreFiltro) }
     var tipo by remember { mutableStateOf(uiState.tipoFiltro) }
     var plazas by remember { mutableStateOf(uiState.minimoPlazas.toString()) }
@@ -83,6 +85,7 @@ fun FilterDialog(
                 skin = DndSkins.panel,
                 modifier = Modifier
                     .fillMaxSize(0.95f)
+                    // Consume el clic: pulsar dentro del panel no cierra el diálogo
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,

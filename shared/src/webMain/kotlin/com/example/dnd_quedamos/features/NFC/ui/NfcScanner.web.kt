@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 
+/** En web no se usa NFC: implementación vacía. */
 @androidx.compose.runtime.Composable
 actual fun rememberNfcScannerState(): com.example.dnd_quedamos.features.NFC.ui.NfcScannerState {
     val context = null

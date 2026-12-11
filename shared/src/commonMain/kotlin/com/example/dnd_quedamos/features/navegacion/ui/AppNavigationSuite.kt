@@ -34,6 +34,7 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration.Companion.milliseconds
 
+/** Navegación adaptativa: barra inferior en móvil y rail lateral en pantallas anchas. */
 @Composable
 fun AppNavigationSuite(
     navController: NavController,
@@ -67,6 +68,7 @@ fun AppNavigationSuite(
     val hoverSource = remember { MutableInteractionSource() }
     val hovered by hoverSource.collectIsHoveredAsState()
 
+    // El rail se abre al pasar el ratón. La pausa evita parpadeos si sale solo un instante
     LaunchedEffect(hovered) {
         if (hovered) {
             abierto = true

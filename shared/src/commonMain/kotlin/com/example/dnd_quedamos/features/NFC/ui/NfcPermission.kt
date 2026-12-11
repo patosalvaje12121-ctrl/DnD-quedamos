@@ -14,7 +14,7 @@ interface NfcPermissionState {
 }
 
 /**
- * Contrato multiplataforma para consultar y solicitar permisos de ubicación.
+ * Contrato multiplataforma para consultar si hay NFC y pedir que se active.
  */
 @Composable
 expect fun rememberNfcPermissionState(): NfcPermissionState

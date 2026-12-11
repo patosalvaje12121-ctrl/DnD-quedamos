@@ -20,7 +20,7 @@ class RegisterUserUseCase(
         require(password.isNotBlank()) { "Introduce una contraseña" }
         require(password == repetir) { "Las contraseñas no coinciden" }
 
-        // El hash se calcula en FakeLoginServer, nunca en la pantalla.
+        // El hash se calcula en el servidor, nunca en la app.
         val usuario = authApi.registrar(nombreLimpio, bioLimpia, password).toDomain()
         session.iniciarSesion(usuario)
         return usuario

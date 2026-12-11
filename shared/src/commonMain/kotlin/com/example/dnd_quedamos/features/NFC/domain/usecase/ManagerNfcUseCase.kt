@@ -8,17 +8,14 @@ class ManagerNfcUseCase(
     private val managerEventoUseCase: ManagerEventoUseCase,
     private val currentUserProvider: CurrentUserProvider
 ) {
-    /**
-     * Obtiene los eventos disponibles para pintarlos en el mapa.
-     * TODO: filtrar por distancia (ej. a menos de 20km del usuario)
-     * o por tipo de juego (rol, cartas), se hace aquí.
-     */
+    /** Obtiene el evento cuya asistencia se va a validar. */
     suspend fun obtenerEvento(id_evento: Int): Result<DataEvento> =
         managerEventoUseCase.ObtenerEvento(id_evento)
 
     suspend fun usuarioActualId(): Int? =
         currentUserProvider.currentUser()?.id
 
+    /** true si el usuario actual es el organizador del evento. */
     suspend fun usuarioActualManager(id_evento: Int): Boolean =
         currentUserProvider.currentUser()?.id == managerEventoUseCase.ObtenerEvento(id_evento).getOrNull()?.organizadorId
 

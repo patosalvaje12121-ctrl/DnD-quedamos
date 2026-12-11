@@ -4,6 +4,7 @@ package com.example.dnd_quedamos.features.usuario.data.remote.mapper
 import com.example.dnd_quedamos.features.usuario.data.remote.dto.UsuarioDto
 import com.example.dnd_quedamos.features.usuario.domain.model.DataUsuario
 
+// Conversión entre el DTO de la API y el modelo de dominio
 fun UsuarioDto.toDomain(): DataUsuario {
     return DataUsuario(
         id = id,

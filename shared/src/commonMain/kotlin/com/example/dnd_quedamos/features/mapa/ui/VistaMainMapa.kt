@@ -51,6 +51,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import org.maplibre.compose.util.ClickResult
 import org.maplibre.spatialk.geojson.Position
 
+/** Mapa principal: eventos por colores, ficha del evento pulsado y leyenda. */
 @Composable
 fun VistaMainMapa(
     modifier: Modifier = Modifier,
@@ -95,6 +96,7 @@ fun VistaMainMapa(
             baseStyle = BaseStyle.Uri("https://tiles.openfreemap.org/styles/liberty"),
             cameraState = cameraState,
             zoomRange = 1.0f..22.0f,
+            // En web los marcadores no reciben el clic: se busca a mano el evento más cercano al punto pulsado
             onMapClick = { _, clic ->
                 val projection = cameraState
                 if (permissionState.getPlatform != "web" || projection == null) {

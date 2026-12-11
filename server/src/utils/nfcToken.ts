@@ -1,3 +1,4 @@
+// HMAC-SHA256 de evento y máster: sin el secreto del servidor no se puede falsificar un tag
 export async function generarTokenNfc(
   eventoId: number,
   masterId: number,

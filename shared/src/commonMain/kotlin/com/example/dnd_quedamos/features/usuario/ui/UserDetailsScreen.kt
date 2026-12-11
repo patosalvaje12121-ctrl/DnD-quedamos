@@ -52,6 +52,7 @@ import com.example.dnd_quedamos.resources.app_logo
 import org.jetbrains.compose.resources.painterResource
 import org.maplibre.compose.expressions.value.TextUnitValue
 
+/** Solo pinta el estado que recibe. Sin sesión muestra las opciones de acceso. */
 @Composable
 fun UserDetailsScreen(
     viewModel: ViewUserUiState,
@@ -184,6 +185,7 @@ private fun CartaUsuario(
         InsigniasDialog(insignias = insignias, onCerrar = { verInsignias = false })
     }
 
+    // identidad y detalles se guardan como bloques para colocarlos en fila o en columna según el ancho
     val identidad: @Composable (Modifier) -> Unit = { modifier ->
         Row(
             modifier = modifier,
